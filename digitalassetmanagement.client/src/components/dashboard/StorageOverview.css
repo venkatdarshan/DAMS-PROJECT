@@ -1,0 +1,90 @@
+.storage-card{
+
+    background:#fff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);
+
+}
+
+.storage-header{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+
+}
+
+.storage-header h4{
+
+    margin:0;
+    font-weight:700;
+    color:#1E293B;
+
+}
+
+.storage-header small{
+
+    color:#64748B;
+
+}
+
+.storage-icon{
+
+    width:60px;
+    height:60px;
+    background:#F59E0B;
+    color:#fff;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+
+}
+
+.storage-body h2{
+
+    font-size:38px;
+    font-weight:700;
+    margin-bottom:5px;
+    color:#1E293B;
+
+}
+
+.storage-body p{
+
+    color:#64748B;
+    margin-bottom:25px;
+
+}
+
+.progress{
+
+    width:100%;
+    height:12px;
+    background:#E5E7EB;
+    border-radius:10px;
+    overflow:hidden;
+
+}
+
+.progress-fill{
+
+    height:100%;
+    background:#22C55E;
+    border-radius:10px;
+    transition:.5s;
+
+}
+
+.storage-footer{
+
+    display:flex;
+    justify-content:space-between;
+    margin-top:15px;
+    color:#64748B;
+    font-size:14px;
+
+}

@@ -1,0 +1,6 @@
+@DigitalAssetManagement.API_HostAddress = http://localhost:5295
+
+GET {{DigitalAssetManagement.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,112 @@
+/* Shared Assets Page */
+.shared-page { padding: 24px; }
+
+.shared-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 24px;
+}
+.shared-header h1 { font-size: 1.8rem; font-weight: 700; color: #1a1a2e; margin: 0 0 4px; }
+.shared-header p  { color: #6b7280; margin: 0; font-size: 0.9rem; }
+
+.add-btn {
+    background: #4f46e5; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 20px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s;
+}
+.add-btn:hover { background: #4338ca; }
+
+.shared-toolbar {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+}
+.search-input {
+    flex: 1; max-width: 400px; padding: 10px 16px;
+    border: 1.5px solid #d1d5db; border-radius: 8px;
+    font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+}
+.search-input:focus { border-color: #4f46e5; }
+.count-badge { font-size: 0.85rem; color: #6b7280; margin-left: auto; }
+
+/* Table */
+.shared-table-wrap {
+    background: #fff; border-radius: 14px; border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden;
+}
+
+.shared-table {
+    width: 100%; border-collapse: collapse; font-size: 0.9rem;
+}
+.shared-table thead tr {
+    background: #f9fafb; border-bottom: 1px solid #e5e7eb;
+}
+.shared-table th {
+    padding: 14px 18px; text-align: left;
+    font-size: 0.78rem; font-weight: 700;
+    color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.shared-table tbody tr {
+    border-bottom: 1px solid #f3f4f6;
+    transition: background 0.15s;
+}
+.shared-table tbody tr:last-child { border-bottom: none; }
+.shared-table tbody tr:hover { background: #fafafa; }
+.shared-table td { padding: 14px 18px; color: #374151; }
+
+.asset-name { font-weight: 600; color: #1a1a2e; }
+.permission-badge { font-weight: 700; font-size: 0.82rem; }
+.view-link {
+    background: #eef2ff; color: #4f46e5; border: none;
+    border-radius: 6px; padding: 6px 14px; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer; transition: background 0.2s;
+}
+.view-link:hover { background: #e0e7ff; }
+
+/* Empty / Loading */
+.empty-state { text-align: center; padding: 80px 20px; color: #6b7280; }
+.empty-icon  { font-size: 3.5rem; display: block; margin-bottom: 16px; }
+.empty-state h3 { font-size: 1.2rem; font-weight: 600; color: #374151; margin: 0 0 8px; }
+.empty-state p  { margin: 0 0 20px; }
+.loading-state  { text-align: center; padding: 60px; color: #6b7280; }
+
+/* Modal */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; animation: fadeIn 0.15s ease;
+}
+.modal-card {
+    background: #fff; border-radius: 14px; padding: 28px;
+    width: 100%; max-width: 460px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: slideUp 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.modal-header h2 { font-size: 1.25rem; font-weight: 700; color: #1a1a2e; margin: 0; }
+.modal-close { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #6b7280; padding: 4px 8px; border-radius: 6px; }
+.modal-close:hover { background: #f3f4f6; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.form-group input,
+.form-group select {
+    width: 100%; padding: 10px 14px; border: 1.5px solid #d1d5db;
+    border-radius: 8px; font-size: 0.9rem; color: #1a1a2e; outline: none;
+    transition: border-color 0.2s; box-sizing: border-box; background: #fff;
+}
+.form-group input:focus,
+.form-group select:focus { border-color: #4f46e5; }
+
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.cancel-btn {
+    background: #f3f4f6; color: #374151; border: none; border-radius: 8px;
+    padding: 10px 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.cancel-btn:hover { background: #e5e7eb; }
+.save-btn {
+    background: #4f46e5; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 24px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.save-btn:hover:not(:disabled) { background: #4338ca; }
+.save-btn:disabled { opacity: 0.6; cursor: not-allowed; }

@@ -1,0 +1,316 @@
+/* ==========================================
+   SIDEBAR (Light Mode Theme)
+========================================== */
+
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    position: fixed;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 16px;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+/* ==========================================
+   BRAND LOGO SECTION
+========================================== */
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.brand-logo svg {
+    width: 100%;
+    height: 100%;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1a5c38;
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 9px;
+    color: #64748b;
+    margin-top: 2px;
+    font-weight: 500;
+}
+
+/* ==========================================
+   MENU LIST & COLLAPSIBLE ITEMS
+========================================== */
+
+.menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+}
+
+.menu-list li {
+    margin-bottom: 4px;
+}
+
+.menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #475569;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-align: left;
+}
+
+.menu-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.menu-item.active {
+    background: #e8f5ee;
+    color: #1a5c38;
+    font-weight: 600;
+}
+
+.menu-item.active .menu-icon {
+    color: #1a5c38;
+}
+
+.menu-icon {
+    width: 20px;
+    display: flex;
+    justify-content: center;
+    font-size: 16px;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+/* Collapsible sub-elements arrow indicator */
+.menu-button {
+    justify-content: flex-start;
+}
+
+.menu-button span:nth-child(2) {
+    flex: 1;
+}
+
+.arrow {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-left: auto;
+}
+
+/* Sub-level items list */
+.submenu {
+    list-style: none;
+    padding: 4px 0 4px 18px;
+    margin: 0;
+}
+
+.submenu li {
+    margin-bottom: 3px;
+}
+
+.submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s, color 0.15s;
+}
+
+.submenu-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.submenu-item.active {
+    background: #e8f5ee;
+    color: #1a5c38;
+    font-weight: 600;
+}
+
+/* ==========================================
+   STORAGE PROGRESS WIDGET
+========================================== */
+
+.sidebar-storage {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 16px 0;
+    border: 1px solid #e2e8f0;
+}
+
+.storage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.storage-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.storage-icon-left {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.storage-bar {
+    height: 6px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.storage-bar-progress {
+    height: 100%;
+    background: #1a5c38;
+    border-radius: 10px;
+}
+
+.storage-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.storage-pct-text {
+    font-weight: 600;
+    color: #334155;
+}
+
+/* ==========================================
+   PROFILE AVATAR CARD
+========================================== */
+
+.sidebar-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: auto;
+    border-top: 1px solid #e2e8f0;
+}
+
+.sidebar-profile-card:hover {
+    background: #f1f5f9;
+}
+
+.profile-avatar-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e8f5ee;
+    color: #1a5c38;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.profile-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.profile-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-role {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.profile-arrow {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* ==========================================
+   SCROLLBAR
+========================================== */
+
+.sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 20px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 992px) {
+    .sidebar {
+        left: -260px;
+        transition: left 0.3s;
+    }
+    .sidebar.show {
+        left: 0;
+    }
+}

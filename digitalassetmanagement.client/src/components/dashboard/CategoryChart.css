@@ -1,0 +1,29 @@
+.category-card{
+
+    background:#ffffff;
+    border-radius:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);
+    padding:25px;
+    margin-top:25px;
+
+}
+
+.category-header{
+
+    margin-bottom:20px;
+
+}
+
+.category-header h4{
+
+    margin:0;
+    font-weight:700;
+    color:#1E293B;
+
+}
+
+.category-body{
+
+    height:350px;
+
+}

@@ -1,0 +1,215 @@
+.storage-page {
+    padding: 24px;
+}
+
+.storage-page-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0 0 4px;
+}
+
+.storage-page-header p {
+    color: #6b7280;
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+}
+
+.storage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 24px;
+}
+
+.storage-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.storage-card h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 20px;
+}
+
+/* Storage Overview Card */
+.overview-chart-container {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.circular-progress-wrap {
+    position: relative;
+    width: 150px;
+    height: 150px;
+}
+
+.circular-progress-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.circular-progress-text .percent-text {
+    font-size: 1.6rem;
+    font-weight: 750;
+    color: #1e293b;
+}
+
+.circular-progress-text .sub-text {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.storage-summary-stats {
+    flex: 1;
+}
+
+.storage-summary-stats .main-stat {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 16px;
+}
+
+.stats-breakdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.stat-row .bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.stat-row .bullet.green  { background: #16a34a; }
+.stat-row .bullet.blue   { background: #3b82f6; }
+.stat-row .bullet.orange { background: #f59e0b; }
+.stat-row .bullet.gray   { background: #94a3b8; }
+
+.stat-row .label {
+    color: #64748b;
+    flex: 1;
+}
+
+.stat-row .value {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* Trend Card */
+.trend-chart-container {
+    height: 190px;
+    position: relative;
+}
+
+/* Largest Folders Card */
+.folders-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.folder-bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.folder-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.folder-bar-labels .folder-name {
+    font-weight: 600;
+    color: #334155;
+}
+
+.folder-bar-labels .folder-size {
+    font-weight: 600;
+    color: #64748b;
+}
+
+.progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+}
+
+/* File Types Distribution */
+.types-donut-container {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.donut-chart-wrap {
+    width: 130px;
+    height: 130px;
+    position: relative;
+}
+
+.types-legend-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.legend-row {
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.legend-bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.legend-label {
+    color: #64748b;
+    flex: 1;
+}
+
+.legend-val {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+@media (max-width: 968px) {
+    .storage-grid {
+        grid-template-columns: 1fr;
+    }
+}

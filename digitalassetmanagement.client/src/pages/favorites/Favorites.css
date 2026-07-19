@@ -1,0 +1,84 @@
+.favorites-page {
+    padding: 24px;
+}
+
+.favorites-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0 0 4px;
+}
+
+.favorites-header p {
+    color: #6b7280;
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+}
+
+.favorites-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.favorites-toolbar .search-input {
+    flex: 1;
+    max-width: 400px;
+    padding: 10px 16px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.favorites-toolbar .search-input:focus {
+    border-color: #16a34a;
+}
+
+.count-badge {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-left: auto;
+}
+
+/* Card details styling */
+.favorite-card-box {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.favorite-card-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+.fav-thumbnail-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fav-thumbnail-fallback {
+    font-size: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.fav-thumbnail-fallback.pdf { background: #fef2f2; }
+.fav-thumbnail-fallback.video { background: #fff7ed; }
+.fav-thumbnail-fallback.word { background: #eff6ff; }
+.fav-thumbnail-fallback.excel { background: #f0fdf4; }
+.fav-thumbnail-fallback.zip { background: #faf5ff; }
+.fav-thumbnail-fallback.generic { background: #f8fafc; }
+
+.fav-star-toggle-btn {
+    transition: transform 0.15s ease;
+}
+
+.fav-star-toggle-btn:hover {
+    transform: scale(1.15);
+}

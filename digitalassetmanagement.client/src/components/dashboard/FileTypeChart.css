@@ -1,0 +1,29 @@
+.filetype-card{
+
+    background:#ffffff;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);
+    height:100%;
+
+}
+
+.filetype-header{
+
+    margin-bottom:20px;
+
+}
+
+.filetype-header h4{
+
+    margin:0;
+    color:#1E293B;
+    font-weight:700;
+
+}
+
+.filetype-body{
+
+    height:320px;
+
+}

@@ -1,0 +1,23 @@
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f6f9;
+}
+
+.auth-card {
+    width: 420px;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,.1);
+}
+
+.form-control {
+    height: 45px;
+}
+
+.btn {
+    height: 45px;
+}

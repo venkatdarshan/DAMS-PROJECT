@@ -1,0 +1,29 @@
+.activity-card{
+
+    background:#ffffff;
+    border-radius:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);
+    padding:25px;
+    height:100%;
+
+}
+
+.activity-header{
+
+    margin-bottom:20px;
+
+}
+
+.activity-header h4{
+
+    margin:0;
+    font-weight:700;
+    color:#1E293B;
+
+}
+
+.activity-body{
+
+    height:320px;
+
+}
