@@ -42,6 +42,7 @@ namespace DigitalAssetManagement.API.Data
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
 
         public DbSet<ChatHistory> ChatHistories { get; set; }
+        public DbSet<AssetEmbedding> AssetEmbeddings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

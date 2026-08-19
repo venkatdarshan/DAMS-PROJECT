@@ -50,7 +50,11 @@ namespace DigitalAssetManagement.API.Services
                 TotalShares = await _context.AssetShares.CountAsync(s => visibleAssetIds.Contains(s.AssetId)),
                 TotalFavorites = await _context.Favorites.CountAsync(f => visibleAssetIds.Contains(f.AssetId)),
                 TotalComments = await _context.Comments.CountAsync(c => visibleAssetIds.Contains(c.AssetId)),
-                TotalFolders = await foldersQuery.CountAsync()
+                TotalFolders = await foldersQuery.CountAsync(),
+                MyAssetsCount = await _context.Assets.CountAsync(a => a.UserId == userId),
+                MyFavoritesCount = await _context.Favorites.CountAsync(f => f.UserId == userId),
+                MyDownloadsCount = await _context.AssetDownloads.CountAsync(d => d.UserId == userId),
+                SharedWithMeCount = await _context.AssetShares.CountAsync(s => s.SharedWithUserId == userId)
             };
         }
 

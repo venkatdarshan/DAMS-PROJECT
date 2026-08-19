@@ -51,22 +51,33 @@ namespace DigitalAssetManagement.API.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
         {
-            var result = await _authService.ForgotPasswordAsync(dto);
-
-            if (!result)
+            try
             {
-                return BadRequest(new
+                var result = await _authService.ForgotPasswordAsync(dto);
+
+                if (!result)
                 {
-                    Success = false,
-                    Message = "Email not found."
+                    return BadRequest(new
+                    {
+                        Success = false,
+                        Message = "Email not found."
+                    });
+                }
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Password reset token generated successfully."
                 });
             }
-
-            return Ok(new
+            catch (Exception ex)
             {
-                Success = true,
-                Message = "Password reset token generated successfully."
-            });
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = ex.Message
+                });
+            }
         }
 
         // ===========================

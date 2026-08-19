@@ -7,7 +7,7 @@ namespace DigitalAssetManagement.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public class ActivityLogsController : ControllerBase
     {
         private readonly IActivityLogService _activityLogService;
@@ -17,11 +17,31 @@ namespace DigitalAssetManagement.API.Controllers
             _activityLogService = activityLogService;
         }
 
+        private (int UserId, string Role) GetUserClaims()
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            var roleClaim = User.FindFirst(System.Security.Claims.ClaimTypes.Role);
+
+            int userId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
+            string role = roleClaim != null ? roleClaim.Value : "User";
+
+            return (userId, role);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var logs = await _activityLogService.GetAllAsync();
-            return Ok(logs);
+            var (userId, role) = GetUserClaims();
+            if (role == "Admin")
+            {
+                var logs = await _activityLogService.GetAllAsync();
+                return Ok(logs);
+            }
+            else
+            {
+                var logs = await _activityLogService.GetByUserAsync(userId);
+                return Ok(logs);
+            }
         }
 
         [HttpGet("{id}")]

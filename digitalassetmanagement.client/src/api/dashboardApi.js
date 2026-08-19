@@ -41,3 +41,9 @@ export const getDashboardFavorites = async () => {
     const response = await api.get("/Dashboard/favorites");
     return response.data;
 };
+
+// AI Analytics dashboard data
+export const getDashboardAiAnalytics = async () => {
+    const response = await api.get("/Dashboard/ai-analytics");
+    return response.data;
+};

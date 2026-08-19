@@ -57,9 +57,9 @@ export const uploadAssetVersion = async (id, file) => {
 };
 
 export const searchAssets = async (data) => {
-    const response = await api.post(
+    const response = await api.get(
         "/assets/search",
-        data
+        { params: data }
     );
 
     return response.data;
@@ -108,5 +108,15 @@ export const openAssetFile = async (assetId) => {
             responseType: "blob"
         }
     );
+    return response.data;
+};
+
+export const getSearchSuggestions = async (query) => {
+    const response = await api.get(`/assets/autocomplete?q=${encodeURIComponent(query || "")}`);
+    return response.data;
+};
+
+export const reindexAssets = async () => {
+    const response = await api.post("/assets/reindex");
     return response.data;
 };

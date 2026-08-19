@@ -1,56 +1,56 @@
-.asset-form-card{
+.asset-form-card {
 
-    background:white;
+    background: white;
 
-    padding:30px;
+    padding: 30px;
 
-    border-radius:18px;
+    border-radius: 18px;
 
-    box-shadow:0 5px 20px rgba(0,0,0,.06);
-
-}
-
-
-
-.form-grid{
-
-    display:grid;
-
-    grid-template-columns:1fr 1fr;
-
-    gap:20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
 
 }
 
 
 
-.form-group{
+.form-grid {
 
-    display:flex;
+    display: grid;
 
-    flex-direction:column;
+    grid-template-columns: 1fr 1fr;
 
-    gap:8px;
-
-}
-
-
-
-.form-group.full{
-
-    grid-column:1 / -1;
+    gap: 20px;
 
 }
 
 
 
-.form-group label{
+.form-group {
 
-    font-size:14px;
+    display: flex;
 
-    font-weight:600;
+    flex-direction: column;
 
-    color:#334155;
+    gap: 8px;
+
+}
+
+
+
+.form-group.full {
+
+    grid-column: 1 / -1;
+
+}
+
+
+
+.form-group label {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #334155;
 
 }
 
@@ -58,18 +58,18 @@
 
 .form-group input,
 .form-group select,
-.form-group textarea{
+.form-group textarea {
 
 
-    border:1px solid #e2e8f0;
+    border: 1px solid #e2e8f0;
 
-    border-radius:10px;
+    border-radius: 10px;
 
-    padding:12px;
+    padding: 12px;
 
-    outline:none;
+    outline: none;
 
-    font-size:14px;
+    font-size: 14px;
 
 }
 
@@ -77,63 +77,63 @@
 
 .form-group input:focus,
 .form-group select:focus,
-.form-group textarea:focus{
+.form-group textarea:focus {
 
-    border-color:#22c55e;
-
-}
-
-
-
-.form-actions{
-
-    margin-top:25px;
-
-    display:flex;
-
-    justify-content:flex-end;
-
-    gap:15px;
+    border-color: #22c55e;
 
 }
 
 
 
-.cancel-btn{
+.form-actions {
 
-    background:#e5e7eb;
+    margin-top: 25px;
 
-    border:none;
+    display: flex;
 
-    padding:12px 25px;
+    justify-content: flex-end;
 
-    border-radius:10px;
-
-}
-
-
-
-.save-btn{
-
-    background:#0F3D2E;
-
-    color:white;
-
-    border:none;
-
-    padding:12px 25px;
-
-    border-radius:10px;
+    gap: 15px;
 
 }
 
 
 
-@media(max-width:700px){
+.cancel-btn {
 
-    .form-grid{
+    background: #e5e7eb;
 
-        grid-template-columns:1fr;
+    border: none;
+
+    padding: 12px 25px;
+
+    border-radius: 10px;
+
+}
+
+
+
+.save-btn {
+
+    background: #0F3D2E;
+
+    color: white;
+
+    border: none;
+
+    padding: 12px 25px;
+
+    border-radius: 10px;
+
+}
+
+
+
+@media(max-width:700px) {
+
+    .form-grid {
+
+        grid-template-columns: 1fr;
 
     }
 

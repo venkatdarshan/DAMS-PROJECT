@@ -5,21 +5,16 @@ import {
     FaFolderOpen,
     FaFolder,
     FaList,
-    FaTags,
-    FaHeart,
+    FaTag,
+    FaStar,
     FaShareAlt,
     FaHistory,
-    FaDownload,
-    FaBell,
     FaUsers,
     FaCog,
-    FaPlus,
     FaAngleDown,
-    FaAngleRight,
-    FaSignOutAlt,
     FaChartBar,
     FaHdd,
-    FaArchive,
+    FaTrashAlt,
 } from "react-icons/fa";
 
 import { useAuth } from "../context/AuthContext";
@@ -39,11 +34,10 @@ const formatBytes = (bytes) => {
 };
 
 const Sidebar = () => {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     
-    const [assetMenuOpen, setAssetMenuOpen] = useState(true);
     const [storage, setStorage] = useState({
         usedStorage: 0,
         totalStorage: 214748364800, // Default 200 GB
@@ -69,11 +63,6 @@ const Sidebar = () => {
             window.removeEventListener("storage-update", fetchStorage);
         };
     }, [location]);
-
-    const handleLogout = () => {
-        logout();
-        navigate("/login");
-    };
 
     const usedStorageBytes = storage?.usedStorage ?? 0;
     const totalStorageBytes = storage?.totalStorage ?? 214748364800;
@@ -120,47 +109,8 @@ const Sidebar = () => {
                 {/* Dashboard */}
                 {navItem("/dashboard", <FaTachometerAlt />, "Dashboard")}
 
-                {/* Assets Collapsible */}
-                <li>
-                    <button
-                        className="menu-item menu-button"
-                        onClick={() => setAssetMenuOpen((o) => !o)}
-                    >
-                        <span className="menu-icon"><FaFolderOpen /></span>
-                        <span>Assets</span>
-                        {assetMenuOpen
-                            ? <FaAngleDown className="arrow" />
-                            : <FaAngleRight className="arrow" />}
-                    </button>
-
-                    {assetMenuOpen && (
-                        <ul className="submenu">
-                            <li>
-                                <NavLink
-                                    to="/assets"
-                                    end
-                                    className={({ isActive }) =>
-                                        isActive ? "submenu-item active" : "submenu-item"
-                                    }
-                                >
-                                    <FaFolderOpen />
-                                    <span>All Assets</span>
-                                </NavLink>
-                            </li>
-                            <li>
-                                <NavLink
-                                    to="/assets/add"
-                                    className={({ isActive }) =>
-                                        isActive ? "submenu-item active" : "submenu-item"
-                                    }
-                                >
-                                    <FaPlus />
-                                    <span>Add Asset</span>
-                                </NavLink>
-                            </li>
-                        </ul>
-                    )}
-                </li>
+                {/* My Assets */}
+                {navItem("/assets", <FaFolderOpen />, "My Assets")}
 
                 {/* Folders */}
                 {navItem("/folders", <FaFolder />, "Folders")}
@@ -169,30 +119,25 @@ const Sidebar = () => {
                 {navItem("/categories", <FaList />, "Categories")}
 
                 {/* Tags */}
-                {navItem("/tags", <FaTags />, "Tags")}
-
-                {/* Archives */}
-                {navItem("/archives", <FaArchive />, "Archives")}
+                {navItem("/tags", <FaTag />, "Tags")}
 
                 {/* Favorites */}
-                {navItem("/favorites", <FaHeart />, "Favorites")}
+                {navItem("/favorites", <FaStar />, "Favorites")}
 
-                {/* Shared */}
-                {navItem("/shared", <FaShareAlt />, "Shared")}
+                {/* Shared With Me */}
+                {navItem("/shared", <FaShareAlt />, "Shared With Me")}
 
-                {/* Activity Logs */}
+                {/* Recent */}
+                {navItem("/assets?sort=recent", <FaHistory />, "Recent")}
+
+                {/* Trash */}
+                {navItem("/archives", <FaTrashAlt />, "Trash")}
+
+                {/* Admin-only options */}
                 {user?.role === "Admin" && navItem("/activity", <FaHistory />, "Activity")}
-
-                {/* Reports */}
                 {user?.role === "Admin" && navItem("/reports", <FaChartBar />, "Reports")}
-
-                {/* Storage */}
                 {user?.role === "Admin" && navItem("/storage", <FaHdd />, "Storage")}
-
-                {/* Users */}
                 {user?.role === "Admin" && navItem("/users", <FaUsers />, "Users")}
-
-                {/* Settings */}
                 {user?.role === "Admin" && navItem("/settings", <FaCog />, "Settings")}
             </ul>
 
@@ -207,7 +152,7 @@ const Sidebar = () => {
                     <div className="storage-bar-progress" style={{ width: `${usagePercentageVal}%` }} />
                 </div>
                 <div className="storage-footer">
-                    <span className="storage-text">{formatBytes(usedStorageBytes)} / {formatBytes(totalStorageBytes)}</span>
+                    <span className="storage-text">{formatBytes(usedStorageBytes)} of {formatBytes(totalStorageBytes)}</span>
                     <span className="storage-pct-text">{usagePercentageVal}%</span>
                 </div>
             </div>
@@ -221,7 +166,7 @@ const Sidebar = () => {
                     <span className="profile-name">{user?.fullName || "User"}</span>
                     <span className="profile-role">{user?.role || "User"}</span>
                 </div>
-                <FaAngleRight className="profile-arrow" />
+                <FaAngleDown className="profile-arrow" />
             </div>
         </aside>
     );

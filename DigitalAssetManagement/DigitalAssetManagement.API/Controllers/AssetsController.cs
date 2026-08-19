@@ -25,6 +25,8 @@ namespace DigitalAssetManagement.API.Controllers
         private readonly IAssetShareService _assetShareService;
         private readonly IAssetVersionService _assetVersionService;
         private readonly IWebHostEnvironment _environment;
+        private readonly IAiTagService _aiTagService;
+        private readonly ISemanticSearchService _semanticSearchService;
 
         public AssetsController(
             IAssetService assetService,
@@ -32,7 +34,9 @@ namespace DigitalAssetManagement.API.Controllers
             IFavoriteService favoriteService,
             IAssetShareService assetShareService,
             IAssetVersionService assetVersionService,
-            IWebHostEnvironment environment)
+            IWebHostEnvironment environment,
+            IAiTagService aiTagService,
+            ISemanticSearchService semanticSearchService)
         {
             _assetService = assetService;
             _context = context;
@@ -40,6 +44,8 @@ namespace DigitalAssetManagement.API.Controllers
             _assetShareService = assetShareService;
             _assetVersionService = assetVersionService;
             _environment = environment;
+            _aiTagService = aiTagService;
+            _semanticSearchService = semanticSearchService;
         }
 
         // GET: api/assets
@@ -185,10 +191,10 @@ namespace DigitalAssetManagement.API.Controllers
             }
         }
 
-        // POST: api/assets/search
-        [HttpPost("search")]
+        // GET: api/assets/search
+        [HttpGet("search")]
         public async Task<IActionResult> SearchAssets(
-            [FromBody] SearchAssetDto dto)
+            [FromQuery] SearchAssetDto dto)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
             if (userIdClaim == null)
@@ -198,15 +204,80 @@ namespace DigitalAssetManagement.API.Controllers
             var roleClaim = User.FindFirst(ClaimTypes.Role);
             string roleName = roleClaim != null ? roleClaim.Value : "User";
 
-            var assets = await _assetService.SearchAssetsAsync(dto, userId, roleName);
-
-            return Ok(new
+            try
             {
-                success = true,
-                message = "Assets retrieved successfully.",
-                count = assets.Count(),
-                data = assets
-            });
+                var searchResult = await _assetService.SearchAssetsAsync(dto, userId, roleName);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Assets retrieved successfully.",
+                    items = searchResult.Items,
+                    data = searchResult.Items, // backward compatibility
+                    totalCount = searchResult.TotalCount,
+                    page = searchResult.Page,
+                    pageSize = searchResult.PageSize,
+                    totalPages = searchResult.TotalPages,
+                    hasNextPage = searchResult.HasNextPage,
+                    hasPreviousPage = searchResult.HasPreviousPage
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = $"Search operation failed: {ex.Message}"
+                });
+            }
+        }
+
+        // POST: api/assets/reindex
+        [HttpPost("reindex")]
+        public async Task<IActionResult> ReindexEmbeddings()
+        {
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            string roleName = roleClaim != null ? roleClaim.Value : "User";
+
+            if (roleName != "Admin")
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                await _semanticSearchService.ReindexAllAssetsAsync();
+                return Ok(new
+                {
+                    success = true,
+                    message = "Asset vector embeddings reindexed successfully."
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = $"Reindexing failed: {ex.Message}"
+                });
+            }
+        }
+
+        // GET: api/assets/autocomplete
+        [HttpGet("autocomplete")]
+        public async Task<IActionResult> GetAutocompleteSuggestions([FromQuery] string q)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null)
+                return Unauthorized();
+
+            int userId = int.Parse(userIdClaim.Value);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            string roleName = roleClaim != null ? roleClaim.Value : "User";
+
+            var suggestions = await _assetService.GetAutocompleteSuggestionsAsync(q ?? string.Empty, userId, roleName);
+
+            return Ok(suggestions);
         }
 
         // GET: api/assets/{id}/download
@@ -342,10 +413,16 @@ namespace DigitalAssetManagement.API.Controllers
                     });
 
                 var asset = await _context.Assets.FindAsync(id);
+                string contentType = result.Value.ContentType;
+
                 if (asset != null)
                 {
-                    string safeFileName = Uri.EscapeDataString(asset.FileName);
-                    Response.Headers.Append("Content-Disposition", $"inline; filename=\"{asset.FileName.Replace("\"", "'")}\"; filename*=UTF-8''{safeFileName}");
+                    Response.Headers["Content-Disposition"] = "inline";
+                    var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+                    if (provider.TryGetContentType(asset.FileName, out var resolvedContentType))
+                    {
+                        contentType = resolvedContentType;
+                    }
                 }
 
                 // Create Activity Log: Opened Asset
@@ -363,7 +440,7 @@ namespace DigitalAssetManagement.API.Controllers
 
                 return File(
                     result.Value.FileBytes,
-                    result.Value.ContentType
+                    contentType
                 );
             }
             catch (UnauthorizedAccessException)
@@ -564,6 +641,17 @@ namespace DigitalAssetManagement.API.Controllers
                 };
                 _context.ActivityLogs.Add(log);
 
+                // Create a notification for the asset owner
+                var notification = new Notification
+                {
+                    UserId = asset.UserId,
+                    Message = $"A new version was uploaded for asset '{asset.Title}'.",
+                    Type = "System",
+                    IsRead = false,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Notifications.Add(notification);
+
                 await _context.SaveChangesAsync();
 
                 return Ok(new
@@ -578,5 +666,339 @@ namespace DigitalAssetManagement.API.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        // POST: api/assets/{id}/generate-tags
+        [HttpPost("{id}/generate-tags")]
+        public async Task<IActionResult> GenerateTags(int id)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+            int userId = int.Parse(userIdClaim.Value);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            string roleName = roleClaim != null ? roleClaim.Value : "User";
+
+            var asset = await _context.Assets.FindAsync(id);
+            if (asset == null) return NotFound("Asset not found.");
+
+            // Security check
+            if (roleName != "Admin" && asset.UserId != userId)
+            {
+                return Forbid("You do not have permission to manage this asset's tags.");
+            }
+
+            // Log attempt
+            var attemptLog = new ActivityLog
+            {
+                UserId = userId,
+                Action = "AI Tag Generation Attempt",
+                EntityName = "Asset",
+                EntityId = id,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.ActivityLogs.Add(attemptLog);
+            await _context.SaveChangesAsync();
+
+            try
+            {
+                var webRootPath = _environment.WebRootPath;
+                if (string.IsNullOrEmpty(webRootPath))
+                    webRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+
+                var physicalPath = Path.Combine(webRootPath, asset.FilePath.TrimStart('/'));
+                if (!System.IO.File.Exists(physicalPath))
+                {
+                    return BadRequest("Asset file does not exist on disk.");
+                }
+
+                byte[] fileBytes = await System.IO.File.ReadAllBytesAsync(physicalPath);
+
+                // Call Service
+                var tagNames = await _aiTagService.GenerateTagsAsync(id, fileBytes, asset.FileName, asset.FileType);
+
+                // Add to Tags & AssetTags
+                var generatedList = new List<object>();
+                foreach (var name in tagNames)
+                {
+                    var cleanName = name.Trim().ToLower();
+                    if (string.IsNullOrEmpty(cleanName)) continue;
+
+                    var tag = await _context.Tags.FirstOrDefaultAsync(t => t.TagName.ToLower() == cleanName);
+                    if (tag == null)
+                    {
+                        tag = new Tag { TagName = cleanName, CreatedAt = DateTime.UtcNow };
+                        _context.Tags.Add(tag);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    // Check if association already exists
+                    var assetTag = await _context.AssetTags.FirstOrDefaultAsync(at => at.AssetId == id && at.TagId == tag.TagId);
+                    if (assetTag == null)
+                    {
+                        assetTag = new AssetTag
+                        {
+                            AssetId = id,
+                            TagId = tag.TagId,
+                            IsAiGenerated = true
+                        };
+                        _context.AssetTags.Add(assetTag);
+                    }
+                    else
+                    {
+                        assetTag.IsAiGenerated = true; // Mark as AI generated if suggested by AI
+                    }
+
+                    generatedList.Add(new { tagId = tag.TagId, tagName = tag.TagName, isAiGenerated = true });
+                }
+
+                // Log Success
+                var successLog = new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "AI Tags Generated",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.ActivityLogs.Add(successLog);
+
+                // Create a notification
+                var notification = new Notification
+                {
+                    UserId = userId,
+                    Message = $"AI successfully generated {generatedList.Count} tags for asset '{asset.Title}'.",
+                    Type = "System",
+                    IsRead = false,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Notifications.Add(notification);
+
+                await _context.SaveChangesAsync();
+
+                return Ok(generatedList);
+            }
+            catch (Exception ex)
+            {
+                // Log Failure
+                var failLog = new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "AI Tag Generation Failed",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.ActivityLogs.Add(failLog);
+                await _context.SaveChangesAsync();
+
+                return StatusCode(500, $"AI tag generation failed: {ex.Message}");
+            }
+        }
+
+        // GET: api/assets/{id}/tags
+        [HttpGet("{id}/tags")]
+        public async Task<IActionResult> GetAssetTags(int id)
+        {
+            var asset = await _context.Assets.FindAsync(id);
+            if (asset == null) return NotFound("Asset not found.");
+
+            var tags = await _context.AssetTags
+                .Include(at => at.Tag)
+                .Where(at => at.AssetId == id)
+                .Select(at => new
+                {
+                    tagId = at.TagId,
+                    tagName = at.Tag.TagName,
+                    isAiGenerated = at.IsAiGenerated
+                })
+                .ToListAsync();
+
+            return Ok(tags);
+        }
+
+        // PUT: api/assets/{id}/tags
+        [HttpPut("{id}/tags")]
+        public async Task<IActionResult> UpdateAssetTags(int id, [FromBody] SaveAssetTagsDto dto)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+            int userId = int.Parse(userIdClaim.Value);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            string roleName = roleClaim != null ? roleClaim.Value : "User";
+
+            var asset = await _context.Assets.FindAsync(id);
+            if (asset == null) return NotFound("Asset not found.");
+
+            if (roleName != "Admin" && asset.UserId != userId)
+            {
+                return Forbid("You do not have permission to manage this asset's tags.");
+            }
+
+            // Load existing tags for logging comparisons
+            var existingAssetTags = await _context.AssetTags
+                .Include(at => at.Tag)
+                .Where(at => at.AssetId == id)
+                .ToListAsync();
+
+            var existingManualTags = existingAssetTags.Where(at => !at.IsAiGenerated).Select(at => at.Tag.TagName.ToLower()).ToList();
+            var existingAiTags = existingAssetTags.Where(at => at.IsAiGenerated).Select(at => at.Tag.TagName.ToLower()).ToList();
+
+            // Clear existing tags
+            _context.AssetTags.RemoveRange(existingAssetTags);
+            await _context.SaveChangesAsync();
+
+            // Save new tags
+            var finalTags = new List<object>();
+
+            // Process AI Tags
+            var newAiTags = dto.AiTags.Select(t => t.Trim().ToLower()).Distinct().ToList();
+            foreach (var tagName in newAiTags)
+            {
+                if (string.IsNullOrEmpty(tagName)) continue;
+                var tag = await _context.Tags.FirstOrDefaultAsync(t => t.TagName.ToLower() == tagName);
+                if (tag == null)
+                {
+                    tag = new Tag { TagName = tagName, CreatedAt = DateTime.UtcNow };
+                    _context.Tags.Add(tag);
+                    await _context.SaveChangesAsync();
+                }
+
+                _context.AssetTags.Add(new AssetTag
+                {
+                    AssetId = id,
+                    TagId = tag.TagId,
+                    IsAiGenerated = true
+                });
+
+                finalTags.Add(new { tagId = tag.TagId, tagName = tag.TagName, isAiGenerated = true });
+            }
+
+            // Process Manual Tags
+            var newManualTags = dto.Tags.Select(t => t.Trim().ToLower()).Distinct().ToList();
+            foreach (var tagName in newManualTags)
+            {
+                if (string.IsNullOrEmpty(tagName)) continue;
+                var tag = await _context.Tags.FirstOrDefaultAsync(t => t.TagName.ToLower() == tagName);
+                if (tag == null)
+                {
+                    tag = new Tag { TagName = tagName, CreatedAt = DateTime.UtcNow };
+                    _context.Tags.Add(tag);
+                    await _context.SaveChangesAsync();
+                }
+
+                _context.AssetTags.Add(new AssetTag
+                {
+                    AssetId = id,
+                    TagId = tag.TagId,
+                    IsAiGenerated = false
+                });
+
+                finalTags.Add(new { tagId = tag.TagId, tagName = tag.TagName, isAiGenerated = false });
+            }
+
+            await _context.SaveChangesAsync();
+
+            // Log activity updates
+            bool manualAdded = newManualTags.Any(t => !existingManualTags.Contains(t));
+            bool manualRemoved = existingManualTags.Any(t => !newManualTags.Contains(t));
+            bool aiUpdated = newAiTags.Count != existingAiTags.Count || newAiTags.Any(t => !existingAiTags.Contains(t));
+
+            if (manualAdded)
+            {
+                _context.ActivityLogs.Add(new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "Manual Tag Added",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            if (manualRemoved)
+            {
+                _context.ActivityLogs.Add(new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "Manual Tag Removed",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            if (aiUpdated)
+            {
+                _context.ActivityLogs.Add(new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "AI Tags Updated",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(finalTags);
+        }
+
+        // DELETE: api/assets/{id}/tags/{tagId}
+        [HttpDelete("{id}/tags/{tagId}")]
+        public async Task<IActionResult> DeleteAssetTag(int id, int tagId)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+            int userId = int.Parse(userIdClaim.Value);
+            var roleClaim = User.FindFirst(ClaimTypes.Role);
+            string roleName = roleClaim != null ? roleClaim.Value : "User";
+
+            var asset = await _context.Assets.FindAsync(id);
+            if (asset == null) return NotFound("Asset not found.");
+
+            if (roleName != "Admin" && asset.UserId != userId)
+            {
+                return Forbid("You do not have permission to manage this asset's tags.");
+            }
+
+            var assetTag = await _context.AssetTags.FirstOrDefaultAsync(at => at.AssetId == id && at.TagId == tagId);
+            if (assetTag == null) return NotFound("Tag association not found.");
+
+            bool isAi = assetTag.IsAiGenerated;
+            _context.AssetTags.Remove(assetTag);
+
+            if (isAi)
+            {
+                _context.ActivityLogs.Add(new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "AI Tags Updated",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+            else
+            {
+                _context.ActivityLogs.Add(new ActivityLog
+                {
+                    UserId = userId,
+                    Action = "Manual Tag Removed",
+                    EntityName = "Asset",
+                    EntityId = id,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new { success = true, message = "Tag removed successfully." });
+        }
+    }
+
+    public class SaveAssetTagsDto
+    {
+        public List<string> Tags { get; set; } = new();
+        public List<string> AiTags { get; set; } = new();
     }
 }

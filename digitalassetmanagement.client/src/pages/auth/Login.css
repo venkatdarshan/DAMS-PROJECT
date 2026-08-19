@@ -1,29 +1,72 @@
 /* ============================================
-   LOGIN PAGE — Two-panel layout
-   Matches the provided UI design
-============================================ */
+   DIGITAL ASSET MANAGEMENT SYSTEM (DAMS)
+   PREMIUM ANIMATED LOGIN UI (DARK PURPLE/BLUE + GREEN)
+   ============================================ */
 
-/* Reset Bootstrap interference on the login page */
+/* CSS Variables for Light & Dark Theme Support */
+:root {
+    --dams-bg-page: #f8fafc;
+    --dams-bg-left: linear-gradient(140deg, #0b0819 0%, #161033 45%, #0d2a1f 100%);
+    --dams-bg-right: #f8fafc;
+    --dams-bg-card: #ffffff;
+    --dams-text-primary: #0f172a;
+    --dams-text-secondary: #64748b;
+    --dams-text-muted: #94a3b8;
+    --dams-brand-green: #10b981;
+    --dams-brand-green-hover: #059669;
+    --dams-brand-green-light: #ecfdf5;
+    --dams-brand-accent: #34d399;
+    --dams-border: #e2e8f0;
+    --dams-input-bg: #ffffff;
+    --dams-card-shadow: 0 12px 48px rgba(15, 23, 42, 0.08);
+    --dams-card-shadow-hover: 0 18px 56px rgba(15, 23, 42, 0.12);
+    --dams-btn-shadow-hover: 0 8px 20px rgba(16, 185, 129, 0.35);
+    --dams-transition-fast: 0.15s ease;
+    --dams-transition-normal: 0.25s ease;
+    --dams-transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark Theme Support */
+body.dark-theme,
+.dark-theme {
+    --dams-bg-page: #0b0f19;
+    --dams-bg-right: #0b0f19;
+    --dams-bg-card: #151c2c;
+    --dams-text-primary: #f8fafc;
+    --dams-text-secondary: #94a3b8;
+    --dams-text-muted: #64748b;
+    --dams-brand-green: #10b981;
+    --dams-brand-green-hover: #34d399;
+    --dams-brand-green-light: rgba(16, 185, 129, 0.15);
+    --dams-brand-accent: #34d399;
+    --dams-border: #1e293b;
+    --dams-input-bg: #0f172a;
+    --dams-card-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+    --dams-card-shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --dams-btn-shadow-hover: 0 8px 24px rgba(52, 211, 153, 0.4);
+}
+
+/* Global Reset on Login Page */
 html,
 body {
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
 }
 
 *,
 *::before,
-*::after { box-sizing: border-box; }
+*::after {
+    box-sizing: border-box;
+}
 
 .login-page {
     display: flex;
     min-height: 100vh;
     width: 100vw;
-    /* Break out of any Bootstrap container padding */
     margin: 0;
     padding: 0;
-    background: #f5faf7;
-    font-family: "Inter", "Segoe UI", sans-serif;
+    background: var(--dams-bg-right);
+    font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
     position: fixed;
     top: 0;
     left: 0;
@@ -32,37 +75,304 @@ body {
     overflow-y: auto;
     overflow-x: hidden;
     z-index: 9999;
+    transition: background-color var(--dams-transition-normal);
 }
 
 /* ============================================
-   LEFT PANEL
-============================================ */
-.login-left {
-    flex: 0 0 45%;
-    max-width: 45%;
-    background: #f0f9f3;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 40px 48px;
+   BACKGROUND AMBIENT PARTICLES
+   ============================================ */
+.login-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
     overflow: hidden;
 }
 
-/* Brand */
+.login-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.25) 0%, rgba(129, 140, 248, 0.1) 60%, transparent 80%);
+    animation: particleFloat 12s ease-in-out infinite alternate;
+}
+
+.login-particle.p1 {
+    width: 220px;
+    height: 220px;
+    top: 5%;
+    left: 8%;
+    animation-duration: 14s;
+    animation-delay: 0s;
+}
+
+.login-particle.p2 {
+    width: 140px;
+    height: 140px;
+    top: 55%;
+    left: 28%;
+    animation-duration: 10s;
+    animation-delay: -3s;
+}
+
+.login-particle.p3 {
+    width: 260px;
+    height: 260px;
+    bottom: 2%;
+    left: 35%;
+    animation-duration: 16s;
+    animation-delay: -6s;
+}
+
+.login-particle.p4 {
+    width: 100px;
+    height: 100px;
+    top: 20%;
+    left: 38%;
+    animation-duration: 9s;
+    animation-delay: -2s;
+}
+
+.login-particle.p5 {
+    width: 160px;
+    height: 160px;
+    bottom: 25%;
+    left: 10%;
+    animation-duration: 11s;
+    animation-delay: -4s;
+}
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.35;
+    }
+    50% {
+        transform: translateY(-25px) scale(1.08);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translateY(15px) scale(0.95);
+        opacity: 0.45;
+    }
+}
+
+/* ============================================
+   LEFT PANEL (DARK PURPLE/BLUE + GREEN GRADIENT)
+   ============================================ */
+.login-left {
+    flex: 0 0 46%;
+    max-width: 46%;
+    background: var(--dams-bg-left);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 44px 52px;
+    overflow: hidden;
+    z-index: 1;
+    animation: slideFadeLeft 700ms ease-out forwards;
+}
+
+@keyframes slideFadeLeft {
+    0% {
+        opacity: 0;
+        transform: translateX(-35px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Background Flowing Wave Lines */
+.bg-wave-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.bg-wave-svg {
+    width: 100%;
+    height: 100%;
+    animation: waveFlow 25s linear infinite alternate;
+}
+
+@keyframes waveFlow {
+    0% {
+        transform: scale(1) translateY(0);
+    }
+    100% {
+        transform: scale(1.1) translateY(-15px);
+    }
+}
+
+/* Curved Boundary Divider Shape */
+.curved-boundary-shape {
+    position: absolute;
+    top: 0;
+    right: -1px;
+    bottom: 0;
+    width: 60px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.curved-boundary-shape svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ============================================
+   FLOATING DECORATIVE BADGES & DOTS
+   ============================================ */
+.left-floating-decorations {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.floating-badge {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s ease;
+}
+
+.floating-badge svg {
+    width: 22px;
+    height: 22px;
+}
+
+.badge-image {
+    top: 24%;
+    right: 22%;
+}
+
+.badge-play {
+    top: 52%;
+    right: 14%;
+}
+
+/* Glowing Dots */
+.glowing-dot {
+    position: absolute;
+    border-radius: 50%;
+}
+
+.dot-1 {
+    width: 12px;
+    height: 12px;
+    background: rgba(52, 211, 153, 0.6);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+    top: 18%;
+    right: 42%;
+}
+
+.dot-2 {
+    width: 16px;
+    height: 16px;
+    background: rgba(167, 139, 250, 0.6);
+    box-shadow: 0 0 16px rgba(167, 139, 250, 0.8);
+    top: 68%;
+    right: 32%;
+}
+
+.dot-3 {
+    width: 8px;
+    height: 8px;
+    background: rgba(52, 211, 153, 0.7);
+    bottom: 35%;
+    left: 20%;
+}
+
+/* Floating Animations */
+.float-elem-1 {
+    animation: floatAnim1 4.5s ease-in-out infinite alternate;
+}
+
+.float-elem-2 {
+    animation: floatAnim2 5.5s ease-in-out infinite alternate;
+}
+
+.float-elem-3 {
+    animation: floatAnim1 3.8s ease-in-out infinite alternate;
+}
+
+.float-elem-4 {
+    animation: floatAnim2 4.8s ease-in-out infinite alternate;
+}
+
+.float-elem-5 {
+    animation: floatAnim1 6s ease-in-out infinite alternate;
+}
+
+@keyframes floatAnim1 {
+    0% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    100% {
+        transform: translateY(-10px) rotate(3deg);
+    }
+}
+
+@keyframes floatAnim2 {
+    0% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    100% {
+        transform: translateY(-12px) rotate(-4deg);
+    }
+}
+
+/* ============================================
+   BRAND & LOGO
+   ============================================ */
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 60px;
+    gap: 14px;
+    margin-bottom: 44px;
+    position: relative;
+    z-index: 3;
+    animation: logoEntrance 500ms ease-out forwards;
+}
+
+@keyframes logoEntrance {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .brand-icon {
     width: 44px;
     height: 44px;
     flex-shrink: 0;
+    transition: transform var(--dams-transition-smooth);
 }
 
-.brand-icon svg { width: 100%; height: 100%; }
+.brand:hover .brand-icon {
+    transform: scale(1.05);
+}
+
+.brand-icon svg {
+    width: 100%;
+    height: 100%;
+}
 
 .brand-text {
     display: flex;
@@ -70,169 +380,154 @@ body {
 }
 
 .brand-name {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     font-weight: 800;
-    color: #1a5c38;
+    color: #ffffff;
     line-height: 1;
     letter-spacing: 1px;
 }
 
 .brand-sub {
     font-size: 0.72rem;
-    color: #5a8a6e;
-    margin-top: 2px;
+    color: rgba(255, 255, 255, 0.65);
+    margin-top: 3px;
     letter-spacing: 0.3px;
-}
-
-/* Welcome text */
-.left-content {
-    margin-bottom: 48px;
-}
-
-.welcome-title {
-    font-size: 2.2rem;
-    font-weight: 800;
-    color: #1a5c38;
-    margin: 0 0 6px;
-    line-height: 1.1;
-}
-
-.welcome-sub {
-    font-size: 1.1rem;
-    color: #374151;
-    margin: 0 0 16px;
     font-weight: 500;
 }
 
-.title-divider {
-    width: 40px;
-    height: 3px;
-    background: #1a5c38;
-    border-radius: 4px;
-    margin-bottom: 20px;
+/* ============================================
+   HEADLINE TEXT ("Organize. Manage. Optimize.")
+   ============================================ */
+.left-content {
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 3;
+}
+
+.headline-text {
+    font-size: 2.85rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0 0 2px;
+    line-height: 1.12;
+    letter-spacing: -0.5px;
+}
+
+.headline-text.accent-green {
+    color: var(--dams-brand-accent);
+    animation: greenGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes greenGlow {
+    0% {
+        text-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
+    }
+    100% {
+        text-shadow: 0 0 22px rgba(52, 211, 153, 0.6);
+    }
 }
 
 .welcome-desc {
-    font-size: 0.95rem;
-    color: #6b7280;
-    line-height: 1.7;
-    margin: 0;
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.75);
+    line-height: 1.6;
+    margin-top: 22px;
 }
 
-/* Illustration */
-.illustration {
-    position: relative;
-    margin-top: auto;
-    height: 180px;
+.seq-item-1,
+.seq-item-2,
+.seq-item-3,
+.seq-item-4 {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: seqFadeUp 600ms ease-out forwards;
 }
 
-/* Monitor */
-.monitor {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    width: 200px;
+.seq-item-1 {
+    animation-delay: 150ms;
 }
 
-.monitor-screen {
-    background: #fff;
-    border-radius: 8px 8px 0 0;
-    border: 2px solid #d1d5db;
-    height: 110px;
-    display: flex;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+.seq-item-2 {
+    animation-delay: 280ms;
 }
 
-.screen-sidebar {
-    width: 40px;
-    background: #e8f5ee;
-    border-right: 1px solid #d1d5db;
+.seq-item-3 {
+    animation-delay: 410ms;
 }
 
-.screen-content {
-    flex: 1;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.seq-item-4 {
+    animation-delay: 540ms;
 }
 
-.screen-row {
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 4px;
-    width: 80%;
-}
-
-.screen-row.short { width: 55%; }
-
-.screen-thumb-row {
-    display: flex;
-    gap: 4px;
-    margin-top: 4px;
-}
-
-.screen-thumb {
-    width: 28px;
-    height: 28px;
-    border-radius: 4px;
-    background: #e5e7eb;
-}
-
-.screen-thumb.img { background: linear-gradient(135deg, #86efac, #4ade80); }
-
-.monitor-stand {
-    width: 20px;
-    height: 14px;
-    background: #d1d5db;
-    margin: 0 auto;
-}
-
-.monitor-base {
-    width: 60px;
-    height: 6px;
-    background: #9ca3af;
-    border-radius: 4px;
-    margin: 0 auto;
-}
-
-/* Upload card */
-.upload-card-illus {
-    position: absolute;
-    bottom: 0;
-    left: 160px;
-    width: 72px;
-    height: 72px;
-    filter: drop-shadow(0 4px 12px rgba(26,92,56,0.3));
-}
-
-.upload-card-illus svg { width: 100%; height: 100%; }
-
-/* Plant */
-.plant-illus {
-    position: absolute;
-    bottom: 16px;
-    left: 0;
-    font-size: 2rem;
-}
-
-/* Background blob */
-.left-blob {
-    position: absolute;
-    bottom: -80px;
-    left: -60px;
-    width: 320px;
-    height: 320px;
-    background: radial-gradient(circle, #c6e8d4 0%, transparent 70%);
-    border-radius: 50%;
-    z-index: 0;
-    pointer-events: none;
+@keyframes seqFadeUp {
+    0% {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* ============================================
-   RIGHT PANEL
-============================================ */
+   LARGE FOLDER ILLUSTRATION (BOTTOM-LEFT)
+   ============================================ */
+.large-folder-illustration {
+    position: relative;
+    margin-top: auto;
+    width: 220px;
+    height: 150px;
+    z-index: 3;
+    animation: folderFloat 5s ease-in-out infinite alternate;
+}
+
+@keyframes folderFloat {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(-8px);
+    }
+}
+
+.folder-main-body {
+    width: 100%;
+    height: 100%;
+}
+
+.folder-main-body svg {
+    width: 100%;
+    height: 100%;
+}
+
+.folder-back-card {
+    position: absolute;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.card-pdf {
+    width: 100px;
+    height: 70px;
+    background: linear-gradient(135deg, #a78bfa, #818cf8);
+    top: -15px;
+    left: 25px;
+    transform: rotate(-6deg);
+}
+
+.card-img {
+    width: 90px;
+    height: 65px;
+    background: linear-gradient(135deg, #34d399, #059669);
+    top: -22px;
+    left: 75px;
+    transform: rotate(5deg);
+}
+
+/* ============================================
+   RIGHT PANEL & LOGIN CARD
+   ============================================ */
 .login-right {
     flex: 1;
     min-width: 0;
@@ -240,8 +535,39 @@ body {
     align-items: center;
     justify-content: center;
     padding: 40px 24px;
-    background: #f5faf7;
+    background: var(--dams-bg-right);
+    position: relative;
     overflow-y: auto;
+    z-index: 2;
+}
+
+/* Theme Toggle Button (Top Right) */
+.theme-toggle-btn {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    background: var(--dams-bg-card);
+    border: 1px solid var(--dams-border);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+    z-index: 10;
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.theme-toggle-btn svg {
+    width: 20px;
+    height: 20px;
 }
 
 .login-right-content {
@@ -253,46 +579,86 @@ body {
 }
 
 .login-card {
-    background: #ffffff;
+    background: var(--dams-bg-card);
     border-radius: 20px;
     padding: 44px 40px 36px;
     width: 100%;
     max-width: 420px;
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--dams-card-shadow);
     text-align: center;
+    border: 1px solid var(--dams-border);
+    animation: slideFadeUpCard 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: box-shadow var(--dams-transition-smooth), transform var(--dams-transition-smooth), background-color var(--dams-transition-normal);
 }
 
-/* Lock icon */
-.card-icon-wrap {
+.login-card:hover {
+    box-shadow: var(--dams-card-shadow-hover);
+    transform: translateY(-2px);
+}
+
+@keyframes slideFadeUpCard {
+    0% {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   CARD TOP FOLDER ICON BADGE
+   ============================================ */
+.card-icon-wrap.folder-badge {
     width: 64px;
     height: 64px;
-    background: #e8f5ee;
+    background: var(--dams-brand-green-light);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 20px;
+    animation: folderGlow 600ms ease-out forwards;
 }
 
-.card-icon-wrap svg {
+@keyframes folderGlow {
+    0% {
+        opacity: 0;
+        transform: scale(0.95);
+        box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+    }
+    50% {
+        box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+.card-icon-wrap.folder-badge svg {
     width: 30px;
     height: 30px;
 }
 
 .card-title {
-    font-size: 1.75rem;
+    font-size: 1.8rem;
     font-weight: 800;
-    color: #1a1a2e;
+    color: var(--dams-text-primary);
     margin: 0 0 8px;
 }
 
 .card-subtitle {
     font-size: 0.88rem;
-    color: #6b7280;
+    color: var(--dams-text-secondary);
     margin: 0 0 28px;
 }
 
-/* Fields */
+/* ============================================
+   INPUT FIELDS & SMOOTH FOCUS STATES
+   ============================================ */
 .field-group {
     text-align: left;
     margin-bottom: 18px;
@@ -302,24 +668,24 @@ body {
     display: block;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--dams-text-primary);
     margin-bottom: 7px;
 }
 
 .input-wrap {
     display: flex;
     align-items: center;
-    border: 1.5px solid #d1d5db;
+    border: 1.5px solid var(--dams-border);
     border-radius: 10px;
-    background: #fff;
+    background: var(--dams-input-bg);
     padding: 0 14px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
     gap: 10px;
 }
 
 .input-wrap:focus-within {
-    border-color: #1a5c38;
-    box-shadow: 0 0 0 3px rgba(26, 92, 56, 0.08);
+    border-color: var(--dams-brand-green);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
 }
 
 .input-wrap.error {
@@ -330,6 +696,13 @@ body {
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    transition: color 200ms ease;
+}
+
+.input-wrap:focus-within .input-icon svg path,
+.input-wrap:focus-within .input-icon svg rect,
+.input-wrap:focus-within .input-icon svg circle {
+    stroke: var(--dams-brand-green);
 }
 
 .input-icon svg {
@@ -343,14 +716,15 @@ body {
     outline: none;
     padding: 12px 0;
     font-size: 0.9rem;
-    color: #1a1a2e;
+    color: var(--dams-text-primary);
     background: transparent;
 }
 
 .input-wrap input::placeholder {
-    color: #b0b7c3;
+    color: var(--dams-text-muted);
 }
 
+/* Password Toggle Icon Button */
 .toggle-pw {
     background: none;
     border: none;
@@ -359,6 +733,11 @@ body {
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    transition: transform 150ms ease;
+}
+
+.toggle-pw:hover {
+    transform: scale(1.08);
 }
 
 .toggle-pw svg {
@@ -371,9 +750,12 @@ body {
     font-size: 0.78rem;
     color: #ef4444;
     margin-top: 5px;
+    font-weight: 500;
 }
 
-/* Remember + Forgot */
+/* ============================================
+   REMEMBER ME & FORGOT PASSWORD LINK
+   ============================================ */
 .form-row-space {
     display: flex;
     align-items: center;
@@ -386,80 +768,116 @@ body {
     align-items: center;
     gap: 8px;
     cursor: pointer;
+    user-select: none;
 }
 
 .remember-checkbox {
-    width: 16px;
-    height: 16px;
-    accent-color: #1a5c38;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--dams-brand-green);
     cursor: pointer;
+    border-radius: 4px;
+    transition: transform 150ms ease;
+}
+
+.remember-checkbox:checked {
+    transform: scale(1.05);
 }
 
 .remember-text {
     font-size: 0.85rem;
-    color: #374151;
+    color: var(--dams-text-primary);
     font-weight: 500;
 }
 
+/* Forgot Password Link */
 .forgot-link {
     font-size: 0.85rem;
-    color: #1a5c38;
+    color: var(--dams-brand-green);
     font-weight: 600;
     text-decoration: none;
-    transition: color 0.15s;
+    position: relative;
+    transition: color 150ms ease;
+}
+
+.forgot-link::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1.5px;
+    background: var(--dams-brand-green);
+    transition: width 200ms ease-out;
 }
 
 .forgot-link:hover {
-    color: #145030;
-    text-decoration: underline;
+    color: var(--dams-brand-green-hover);
 }
 
-/* Login button */
+.forgot-link:hover::after {
+    width: 100%;
+}
+
+/* ============================================
+   LOGIN BUTTON — STRICTLY NO CLICK ANIMATIONS
+   ============================================ */
 .login-btn {
     width: 100%;
     padding: 14px;
-    background: #1a5c38;
-    color: #fff;
+    background: var(--dams-brand-green);
+    color: #ffffff;
     border: none;
     border-radius: 10px;
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
     letter-spacing: 0.3px;
-    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 50px;
 }
 
+/* Hover ONLY animation */
 .login-btn:hover:not(:disabled) {
-    background: #145030;
-    box-shadow: 0 4px 14px rgba(26, 92, 56, 0.35);
+    background: var(--dams-brand-green-hover);
+    box-shadow: var(--dams-btn-shadow-hover);
+    transform: scale(1.01);
 }
 
+/* Click/Active state explicitly has NO scale shrink or click effect */
 .login-btn:active:not(:disabled) {
-    transform: scale(0.99);
+    transform: scale(1);
+    box-shadow: var(--dams-btn-shadow-hover);
 }
 
 .login-btn:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+    transform: none;
 }
 
-/* Spinner inside button */
+/* Loading Spinner */
 .btn-spinner {
     width: 20px;
     height: 20px;
-    border: 2px solid rgba(255,255,255,0.4);
-    border-top-color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
-/* Divider */
+/* ============================================
+   DIVIDER
+   ============================================ */
 .divider {
     display: flex;
     align-items: center;
@@ -470,23 +888,25 @@ body {
 .divider-line {
     flex: 1;
     height: 1px;
-    background: #e5e7eb;
+    background: var(--dams-border);
 }
 
 .divider-text {
     font-size: 0.78rem;
-    color: #9ca3af;
+    color: var(--dams-text-muted);
     font-weight: 600;
     letter-spacing: 1px;
 }
 
-/* Google button */
+/* ============================================
+   GOOGLE SOCIAL BUTTON (GOOGLE ONLY)
+   ============================================ */
 .google-btn {
     width: 100%;
     padding: 13px;
-    background: #fff;
-    color: #374151;
-    border: 1.5px solid #d1d5db;
+    background: var(--dams-bg-card);
+    color: var(--dams-text-primary);
+    border: 1.5px solid var(--dams-border);
     border-radius: 10px;
     font-size: 0.92rem;
     font-weight: 600;
@@ -495,65 +915,139 @@ body {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }
 
 .google-btn:hover {
-    background: #f9fafb;
-    border-color: #9ca3af;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    background: rgba(0, 0, 0, 0.02);
+    border-color: var(--dams-text-muted);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+}
+
+.google-btn:hover .google-icon {
+    transform: scale(1.06);
+}
+
+.google-btn:active {
+    transform: translateY(0);
 }
 
 .google-icon {
     width: 20px;
     height: 20px;
     flex-shrink: 0;
+    transition: transform 200ms ease;
 }
 
-/* Register row */
+/* ============================================
+   SIGN UP ROW
+   ============================================ */
 .register-row {
     font-size: 0.88rem;
-    color: #6b7280;
+    color: var(--dams-text-secondary);
     margin: 26px 0 0;
 }
 
 .register-link {
-    color: #1a5c38;
+    color: var(--dams-brand-green);
     font-weight: 700;
     text-decoration: none;
-    transition: color 0.15s;
+    position: relative;
+    transition: color 150ms ease;
+}
+
+.register-link::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1.5px;
+    background: var(--dams-brand-green);
+    transition: width 200ms ease-out;
 }
 
 .register-link:hover {
-    color: #145030;
-    text-decoration: underline;
+    color: var(--dams-brand-green-hover);
+}
+
+.register-link:hover::after {
+    width: 100%;
 }
 
 /* ============================================
-   RESPONSIVE
-============================================ */
+   RESPONSIVE DESIGN BREAKPOINTS
+   ============================================ */
+@media (max-width: 992px) {
+    .login-left {
+        padding: 36px 40px;
+    }
+
+    .headline-text {
+        font-size: 2.4rem;
+    }
+}
+
 @media (max-width: 820px) {
     .login-left {
         display: none;
     }
 
+    .curved-boundary-shape {
+        display: none;
+    }
+
     .login-right {
-        background: #f0f9f3;
+        background: var(--dams-bg-right);
     }
 
     .login-card {
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        padding: 36px 24px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        padding: 36px 28px;
     }
 }
 
 @media (max-width: 480px) {
+    .login-particles {
+        display: none;
+    }
+
     .login-card {
-        padding: 28px 16px;
-        border-radius: 14px;
+        padding: 28px 18px;
+        border-radius: 16px;
     }
 
     .card-title {
-        font-size: 1.5rem;
+        font-size: 1.55rem;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY: REDUCED MOTION PREFERENCE
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+    .login-left,
+    .login-card,
+    .brand,
+    .card-icon-wrap,
+    .seq-item-1,
+    .seq-item-2,
+    .seq-item-3,
+    .seq-item-4 {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .float-elem-1,
+    .float-elem-2,
+    .float-elem-3,
+    .float-elem-4,
+    .float-elem-5,
+    .large-folder-illustration,
+    .bg-wave-svg,
+    .login-particle {
+        animation: none !important;
     }
 }

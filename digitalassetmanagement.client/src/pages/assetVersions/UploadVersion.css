@@ -45,7 +45,7 @@
     margin-bottom: 8px;
 }
 
-.form-group textarea {
+.upload-version-page .form-group textarea {
     width: 100%;
     padding: 10px 14px;
     border: 1.5px solid #d1d5db;
@@ -58,7 +58,7 @@
     box-sizing: border-box;
 }
 
-.form-group textarea:focus {
+.upload-version-page .form-group textarea:focus {
     border-color: #4f46e5;
 }
 

@@ -1,6 +1,6 @@
 /* Users Page Container */
 .users-page {
-    padding: 30px;
+    padding: 30px 30px 50px;
     background: #f8fafc;
     min-height: 100%;
 }
@@ -579,10 +579,10 @@
     font-weight: 600;
     color: #475569;
 }
-.form-group input[type="text"],
-.form-group input[type="email"],
-.form-group input[type="password"],
-.form-group select {
+.modal-form-body .form-group input[type="text"],
+.modal-form-body .form-group input[type="email"],
+.modal-form-body .form-group input[type="password"],
+.modal-form-body .form-group select {
     padding: 10px 14px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
@@ -591,8 +591,8 @@
     outline: none;
     transition: all 0.15s ease;
 }
-.form-group input:focus,
-.form-group select:focus {
+.modal-form-body .form-group input:focus,
+.modal-form-body .form-group select:focus {
     border-color: #0f766e;
     box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }

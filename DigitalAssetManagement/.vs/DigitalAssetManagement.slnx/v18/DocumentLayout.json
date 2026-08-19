@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\venka\\Desktop\\inten\\DAMS PROJECT\\DigitalAssetManagement\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{27F21B09-4734-D3BA-D770-D8C266F4CAB4}|DigitalAssetManagement.API\\DigitalAssetManagement.API.csproj|c:\\users\\venka\\desktop\\inten\\dams project\\digitalassetmanagement\\digitalassetmanagement.api\\controllers\\assetdownloadscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27F21B09-4734-D3BA-D770-D8C266F4CAB4}|DigitalAssetManagement.API\\DigitalAssetManagement.API.csproj|solutionrelative:digitalassetmanagement.api\\controllers\\assetdownloadscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27F21B09-4734-D3BA-D770-D8C266F4CAB4}|DigitalAssetManagement.API\\DigitalAssetManagement.API.csproj|c:\\users\\venka\\desktop\\inten\\dams project\\digitalassetmanagement\\digitalassetmanagement.api\\migrations\\20260727102632_addisaigeneratedtoassettags.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27F21B09-4734-D3BA-D770-D8C266F4CAB4}|DigitalAssetManagement.API\\DigitalAssetManagement.API.csproj|solutionrelative:digitalassetmanagement.api\\migrations\\20260727102632_addisaigeneratedtoassettags.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "20260727102632_AddIsAiGeneratedToAssetTags.cs",
+              "DocumentMoniker": "C:\\Users\\venka\\Desktop\\inten\\DAMS PROJECT\\DigitalAssetManagement\\DigitalAssetManagement.API\\Migrations\\20260727102632_AddIsAiGeneratedToAssetTags.cs",
+              "RelativeDocumentMoniker": "DigitalAssetManagement.API\\Migrations\\20260727102632_AddIsAiGeneratedToAssetTags.cs",
+              "ToolTip": "C:\\Users\\venka\\Desktop\\inten\\DAMS PROJECT\\DigitalAssetManagement\\DigitalAssetManagement.API\\Migrations\\20260727102632_AddIsAiGeneratedToAssetTags.cs",
+              "RelativeToolTip": "DigitalAssetManagement.API\\Migrations\\20260727102632_AddIsAiGeneratedToAssetTags.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-27T10:26:32.913Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AssetDownloadsController.cs",
+              "DocumentMoniker": "C:\\Users\\venka\\Desktop\\inten\\DAMS PROJECT\\DigitalAssetManagement\\DigitalAssetManagement.API\\Controllers\\AssetDownloadsController.cs",
+              "RelativeDocumentMoniker": "DigitalAssetManagement.API\\Controllers\\AssetDownloadsController.cs",
+              "ToolTip": "C:\\Users\\venka\\Desktop\\inten\\DAMS PROJECT\\DigitalAssetManagement\\DigitalAssetManagement.API\\Controllers\\AssetDownloadsController.cs",
+              "RelativeToolTip": "DigitalAssetManagement.API\\Controllers\\AssetDownloadsController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAABAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-27T10:00:39.224Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

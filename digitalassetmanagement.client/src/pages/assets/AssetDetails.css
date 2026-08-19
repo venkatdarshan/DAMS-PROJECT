@@ -370,12 +370,13 @@
 
 .action-buttons{
     display:grid;
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(12,1fr);
     gap:15px;
     margin-top:35px;
 }
 
-.action-buttons button{
+.action-buttons button,
+.action-buttons a {
     width:100%;
     border:none;
     padding:14px 20px;
@@ -384,6 +385,20 @@
     font-size:16px;
     font-weight:600;
     transition:.3s;
+    box-sizing: border-box;
+}
+
+.details-open-btn,
+.details-download-btn,
+.details-edit-btn {
+    grid-column: span 4;
+}
+
+.details-versions-btn,
+.details-history-btn,
+.details-share-btn,
+.details-favorite-btn {
+    grid-column: span 3;
 }
 
 .details-open-btn {
@@ -437,7 +452,7 @@
 .details-delete-btn {
     background: #fef2f2 !important;
     color: #dc2626 !important;
-    grid-column: span 3;
+    grid-column: span 12;
 }
 .details-delete-btn:hover {
     background: #fee2e2 !important;
@@ -653,19 +668,59 @@
     color: #1e293b;
 }
 
-/* Actions Dropdown Button */
-.actions-dropdown-btn {
-    background: #ffffff;
-    color: #1e293b;
-    border: 1px solid #e2e8f0;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
+/* Top Actions Header inside details-info */
+.details-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
 }
 
-.actions-dropdown-btn:hover {
+.info-actions-top {
+    display: flex;
+    gap: 10px;
+}
+
+.top-favorite-btn,
+.top-more-btn {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+    padding: 0;
+}
+
+.top-favorite-btn:hover,
+.top-favorite-btn.active {
+    color: #f59e0b;
+    border-color: #f59e0b;
+    background: #fffbeb;
+}
+
+.top-more-btn:hover {
+    color: #1e293b;
+    border-color: #cbd5e1;
     background: #f8fafc;
+}
+
+/* Favorite Button Bottom */
+.details-favorite-btn {
+    background: #fffbeb !important;
+    color: #d97706 !important;
+    border: 1px solid #fef3c7 !important;
+}
+
+.details-favorite-btn:hover,
+.details-favorite-btn.active {
+    background: #fef3c7 !important;
+    color: #b45309 !important;
+    border: 1px solid #f59e0b !important;
 }

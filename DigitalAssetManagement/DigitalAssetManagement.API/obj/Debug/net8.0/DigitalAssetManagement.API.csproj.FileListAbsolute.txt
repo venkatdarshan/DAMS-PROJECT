@@ -132,4 +132,9 @@ C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetMan
 C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\Newtonsoft.Json.dll
 C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\System.Management.dll
 C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\runtimes\win\lib\net7.0\System.Management.dll
-C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\obj\Debug\net8.0\DigitalAssetManagement.API.sourcelink.json
+C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\UglyToad.PdfPig.dll
+C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\UglyToad.PdfPig.Core.dll
+C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\UglyToad.PdfPig.Fonts.dll
+C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\UglyToad.PdfPig.Tokenization.dll
+C:\Users\venka\Desktop\inten\DAMS PROJECT\DigitalAssetManagement\DigitalAssetManagement.API\bin\Debug\net8.0\UglyToad.PdfPig.Tokens.dll

@@ -17,8 +17,7 @@ import {
 import {
     getStorageUsage,
     getMonthlyUploads,
-    getFileTypeChart,
-    getDashboardSummary
+    getFileTypeChart
 } from "../../api/dashboardApi";
 import { getAllFolders } from "../../api/folderApi";
 import { searchAssets } from "../../api/assetApi";

@@ -96,6 +96,10 @@ namespace DigitalAssetManagement.API.Migrations
                         .HasColumnType("int")
                         .HasColumnName("folder_id");
 
+                    b.Property<string>("OcrText")
+                        .HasColumnType("longtext")
+                        .HasColumnName("ocr_text");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -165,6 +169,60 @@ namespace DigitalAssetManagement.API.Migrations
                     b.ToTable("AssetDownloads");
                 });
 
+            modelBuilder.Entity("DigitalAssetManagement.API.Models.AssetEmbedding", b =>
+                {
+                    b.Property<int>("AssetEmbeddingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("asset_embedding_id");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("AssetEmbeddingId"));
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int")
+                        .HasColumnName("asset_id");
+
+                    b.Property<string>("ContentHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("ModelName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("model_name");
+
+                    b.Property<string>("SearchableText")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("searchable_text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VectorJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("vector_json");
+
+                    b.HasKey("AssetEmbeddingId");
+
+                    b.HasIndex("AssetId");
+
+                    b.ToTable("asset_embeddings");
+                });
+
             modelBuilder.Entity("DigitalAssetManagement.API.Models.AssetShare", b =>
                 {
                     b.Property<int>("ShareId")
@@ -176,6 +234,21 @@ namespace DigitalAssetManagement.API.Migrations
                     b.Property<int>("AssetId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Permission")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("SharedAt")
                         .HasColumnType("datetime(6)");
 
@@ -184,6 +257,14 @@ namespace DigitalAssetManagement.API.Migrations
 
                     b.Property<int>("SharedWithUserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
 
                     b.HasKey("ShareId");
 
@@ -205,6 +286,10 @@ namespace DigitalAssetManagement.API.Migrations
                     b.Property<int>("TagId")
                         .HasColumnType("int")
                         .HasColumnName("tag_id");
+
+                    b.Property<bool>("IsAiGenerated")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_ai_generated");
 
                     b.HasKey("AssetId", "TagId");
 
@@ -835,6 +920,17 @@ namespace DigitalAssetManagement.API.Migrations
                     b.Navigation("Asset");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("DigitalAssetManagement.API.Models.AssetEmbedding", b =>
+                {
+                    b.HasOne("DigitalAssetManagement.API.Models.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
                 });
 
             modelBuilder.Entity("DigitalAssetManagement.API.Models.AssetShare", b =>

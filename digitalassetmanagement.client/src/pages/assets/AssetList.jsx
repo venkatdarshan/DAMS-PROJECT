@@ -3,30 +3,27 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import {
-    FaCloudUploadAlt,
-    FaChevronDown,
-    FaPlus,
-    FaFilter,
-    FaCalendarAlt,
     FaThLarge,
     FaThList,
     FaEllipsisV,
     FaAngleLeft,
     FaAngleRight,
+    FaArrowLeft,
+    FaFolder,
 } from "react-icons/fa";
 
-import { getCategories } from "../../api/categoryApi";
-import { getAllFolders, createFolder } from "../../api/folderApi";
-import { getAllTags } from "../../api/tagApi";
 import { downloadAsset } from "../../api/downloadApi";
 import {
     getAssets,
     deleteAsset,
     searchAssets
 } from "../../api/assetApi";
+import { getCategoryById } from "../../api/categoryApi";
 import { getCurrentUser } from "../../api/authApi";
 import { formatDate } from "../../utils/dateUtils";
 import { getArchivedAssetIds, archiveAssetId } from "../../utils/archiveHelper";
+import { getAllFolders, moveAssets } from "../../api/folderApi";
+import ShareModal from "../../components/sharing/ShareModal";
 
 import "./AssetList.css";
 
@@ -102,185 +99,105 @@ const AssetList = () => {
     const currentUser = getCurrentUser();
 
     const [assets, setAssets] = useState([]);
-    const [categories, setCategories] = useState([]);
-    const [folders, setFolders] = useState([]);
-    const [tags, setTags] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [selectedCategory, setSelectedCategory] = useState(null);
 
     const [selectedAssets, setSelectedAssets] = useState([]);
-    const [viewMode, setViewMode] = useState("list"); // "list" matches the requested mockup layout view!
+    const [viewMode, setViewMode] = useState("list");
 
-    const [showUploadDropdown, setShowUploadDropdown] = useState(false);
-    const [showFolderDropdown, setShowFolderDropdown] = useState(false);
     const [showActionMenuId, setShowActionMenuId] = useState(null);
 
     const [paginationLimit, setPaginationLimit] = useState(12);
     const [currentPage, setCurrentPage] = useState(1);
 
-    // Sourced title from global search bar (?search=...)
-    const queryParams = new URLSearchParams(location.search);
-    const urlSearch = queryParams.get("search") || "";
-
-    const [searchData, setSearchData] = useState({
-        title: urlSearch,
-        categoryId: "",
-        folderId: "",
-        tagId: "",
-        fileType: "",
-        dateUploaded: "",
-    });
+    const [shareModalAsset, setShareModalAsset] = useState(null);
+    const [showShareModal, setShowShareModal] = useState(false);
 
     useEffect(() => {
-        loadFilterOptions();
-        if (urlSearch) {
-            handleSearchWithTitle(urlSearch);
-        } else {
-            loadAssets();
-        }
+        fetchAssetData();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [urlSearch]);
+    }, [location.search]);
 
-    // ==========================
-    // Fetch Dropdowns lists
-    // ==========================
-    const loadFilterOptions = async () => {
+    const fetchAssetData = async () => {
+        setLoading(true);
         try {
-            const [catRes, foldRes, tagRes] = await Promise.allSettled([
-                getCategories(),
-                getAllFolders(),
-                getAllTags()
-            ]);
-            if (catRes.status === "fulfilled") {
-                const list = Array.isArray(catRes.value) ? catRes.value : (catRes.value?.data || []);
-                setCategories(list);
-            }
-            if (foldRes.status === "fulfilled") {
-                const list = Array.isArray(foldRes.value) ? foldRes.value : (foldRes.value?.data || []);
-                setFolders(list);
-            }
-            if (tagRes.status === "fulfilled") {
-                const list = Array.isArray(tagRes.value) ? tagRes.value : (tagRes.value?.data || []);
-                setTags(list);
-            }
-        } catch (err) {
-            console.error(err);
-        }
-    };
+            const queryParams = new URLSearchParams(location.search);
+            const categoryIdParam = queryParams.get("categoryId") || queryParams.get("category");
+            const searchParam = queryParams.get("search") || queryParams.get("q") || "";
+            const typeParam = queryParams.get("type") || queryParams.get("fileType") || "";
+            const folderIdParam = queryParams.get("folderId") || queryParams.get("folder") || "";
+            const tagIdParam = queryParams.get("tagId") || queryParams.get("tag") || "";
+            const sortParam = queryParams.get("sort") || queryParams.get("sortBy") || "";
 
-    // ==========================
-    // Load Assets
-    // ==========================
-    const loadAssets = async () => {
-        try {
-            const response = await getAssets();
-            let result = Array.isArray(response) ? response : (response.data || []);
             const archivedIds = await getArchivedAssetIds();
-            result = result.filter(a => !archivedIds.includes(a.assetId));
-            // Sort by newest first
-            result.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-            setAssets(result);
-            setSelectedAssets([]);
-            setCurrentPage(1);
-        } catch (error) {
-            console.error(error);
-            toast.error("Failed to load assets");
-        }
-    };
 
-    // ==========================
-    // Handle Input Change
-    // ==========================
-    const handleFilterChange = (e) => {
-        const { name, value } = e.target;
-        setSearchData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };
+            if (categoryIdParam) {
+                const numericCatId = Number(categoryIdParam);
+                let catObj = null;
+                if (!isNaN(numericCatId) && numericCatId > 0) {
+                    try {
+                        const catRes = await getCategoryById(numericCatId);
+                        catObj = catRes.data || catRes;
+                    } catch (catErr) {
+                        console.error("Failed to load category info:", catErr);
+                    }
+                }
+                setSelectedCategory(catObj || { categoryId: categoryIdParam, categoryName: `Category #${categoryIdParam}` });
 
-    // ==========================
-    // Search with Title from URL
-    // ==========================
-    const handleSearchWithTitle = async (title) => {
-        try {
-            const payload = {
-                title: title || null,
-                categoryId: null,
-                tagId: null,
-                fileType: null,
-                fromDate: null,
-                toDate: null,
-            };
-            const response = await searchAssets(payload);
-            let list = response.success ? (response.data || []) : [];
-            const archivedIds = await getArchivedAssetIds();
-            list = list.filter(a => !archivedIds.includes(a.assetId));
-            list.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-            setAssets(list);
-            setSelectedAssets([]);
-            setCurrentPage(1);
-        } catch (error) {
-            console.error(error);
-            loadAssets();
-        }
-    };
+                const payload = {
+                    categoryId: !isNaN(numericCatId) ? numericCatId : null,
+                    query: searchParam || null,
+                    fileType: typeParam || null,
+                    folderId: folderIdParam ? Number(folderIdParam) : null,
+                    tagId: tagIdParam ? Number(tagIdParam) : null,
+                    sortBy: sortParam || null,
+                };
 
-    // ==========================
-    // Search Submit Action
-    // ==========================
-    const handleSearch = async () => {
-        try {
-            let fromDate = null;
-            let toDate = null;
-            if (searchData.dateUploaded) {
-                fromDate = new Date(searchData.dateUploaded);
-                fromDate.setHours(0, 0, 0, 0);
-                toDate = new Date(searchData.dateUploaded);
-                toDate.setHours(23, 59, 59, 999);
-            }
+                const searchRes = await searchAssets(payload);
+                let list = searchRes.success
+                    ? (searchRes.data || searchRes.items || [])
+                    : (Array.isArray(searchRes) ? searchRes : []);
+                list = list.filter(a => !archivedIds.includes(a.assetId));
+                list.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                setAssets(list);
+            } else if (searchParam || typeParam || folderIdParam || tagIdParam || sortParam) {
+                setSelectedCategory(null);
+                const payload = {
+                    query: searchParam || null,
+                    fileType: typeParam || null,
+                    folderId: folderIdParam ? Number(folderIdParam) : null,
+                    tagId: tagIdParam ? Number(tagIdParam) : null,
+                    sortBy: sortParam || null,
+                };
 
-            const payload = {
-                title: searchData.title || null,
-                categoryId: searchData.categoryId ? Number(searchData.categoryId) : null,
-                tagId: searchData.tagId ? Number(searchData.tagId) : null,
-                fileType: searchData.fileType || null,
-                folderId: searchData.folderId ? Number(searchData.folderId) : null,
-                fromDate: fromDate,
-                toDate: toDate
-            };
-
-            const response = await searchAssets(payload);
-            if (response.success) {
-                const archivedIds = await getArchivedAssetIds();
-                let result = [...response.data].filter(a => !archivedIds.includes(a.assetId));
-                result.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-
-                setAssets(result);
-                setSelectedAssets([]);
-                setCurrentPage(1);
+                const searchRes = await searchAssets(payload);
+                let list = searchRes.success
+                    ? (searchRes.data || searchRes.items || [])
+                    : (Array.isArray(searchRes) ? searchRes : []);
+                list = list.filter(a => !archivedIds.includes(a.assetId));
+                list.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                setAssets(list);
             } else {
-                setAssets([]);
-                toast.error("No matching assets found");
+                setSelectedCategory(null);
+                const response = await getAssets();
+                let result = Array.isArray(response) ? response : (response.data || []);
+                result = result.filter(a => !archivedIds.includes(a.assetId));
+                result.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                setAssets(result);
             }
+
+            setSelectedAssets([]);
+            setCurrentPage(1);
         } catch (error) {
             console.error(error);
-            toast.error("Search query failed");
+            toast.error("Failed to load assets.");
+        } finally {
+            setLoading(false);
         }
     };
 
-    // ==========================
-    // Reset Filters
-    // ==========================
-    const handleReset = () => {
-        setSearchData({
-            title: "",
-            categoryId: "",
-            folderId: "",
-            tagId: "",
-            fileType: "",
-            dateUploaded: "",
-        });
-        loadAssets();
-    };
+    const loadAssets = fetchAssetData;
+
 
     // ==========================
     // Delete Asset Action
@@ -359,6 +276,52 @@ const AssetList = () => {
         }
     };
 
+    const handleBatchShare = () => {
+        if (selectedAssets.length === 0) return;
+        const targetId = selectedAssets[0];
+        const targetAsset = assets.find(a => a.assetId === targetId);
+        if (targetAsset) {
+            setShareModalAsset(targetAsset);
+            setShowShareModal(true);
+        }
+    };
+
+    const handleBatchMove = async () => {
+        if (selectedAssets.length === 0) return;
+        try {
+            const foldersRes = await getAllFolders();
+            const folderList = foldersRes.success ? (foldersRes.data || []) : (foldersRes || []);
+            
+            const inputOptions = {
+                "": "Root Directory"
+            };
+            folderList.forEach(f => {
+                inputOptions[f.folderId] = f.folderName;
+            });
+
+            const { value: selectedFolderId } = await Swal.fire({
+                title: "Move Assets",
+                input: "select",
+                inputOptions: inputOptions,
+                inputPlaceholder: "Select destination folder",
+                showCancelButton: true,
+                confirmButtonColor: "#1a5c38",
+                cancelButtonColor: "#6c757d"
+            });
+
+            if (selectedFolderId !== undefined && selectedFolderId !== null) {
+                const targetFolderId = selectedFolderId === "" ? null : Number(selectedFolderId);
+                await moveAssets(selectedAssets, targetFolderId);
+                toast.success("Assets moved successfully.");
+                setSelectedAssets([]);
+                loadAssets();
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error(error?.message || "Failed to move assets.");
+        }
+    };
+
     const handleArchiveAsset = async (assetId, assetTitle) => {
         const result = await Swal.fire({
             title: "Archive Asset?",
@@ -380,19 +343,6 @@ const AssetList = () => {
         }
     };
 
-    const handleCreateFolderPrompt = async () => {
-        const name = window.prompt("Enter new folder name:");
-        if (name && name.trim()) {
-            try {
-                await createFolder({ folderName: name.trim(), parentFolderId: null });
-                toast.success("Folder created successfully");
-                loadFilterOptions();
-            } catch (err) {
-                console.error(err);
-                toast.error("Failed to create folder");
-            }
-        }
-    };
 
     // ==========================
     // Pagination calculation
@@ -408,129 +358,28 @@ const AssetList = () => {
     return (
         <div className="asset-page">
 
-            {/* ── HEADER TITLE & ACTION BUTTONS ── */}
-            <div className="asset-header">
-                <div className="asset-header-left">
-                    <h1>Assets</h1>
-                    <p>Manage and organize all your digital assets in one place.</p>
-                </div>
-                <div className="asset-header-right">
-                    <button
-                        className="new-folder-btn"
-                        onClick={handleCreateFolderPrompt}
-                    >
-                        <FaPlus /> New Folder
+            {/* ── CATEGORY HEADER BANNER (When viewing a specific category) ── */}
+            {selectedCategory && (
+                <div className="category-view-banner">
+                    <button className="back-to-categories-btn" onClick={() => navigate("/categories")}>
+                        <FaArrowLeft /> Back to Categories
                     </button>
-                    {/* Upload split button */}
-                    <div className="upload-btn-group">
-                        <button
-                            className="upload-asset-btn"
-                            onClick={() => navigate("/assets/add")}
-                        >
-                            <FaCloudUploadAlt style={{ marginRight: "8px" }} /> Upload Asset
-                        </button>
-                        <button
-                            className="upload-dropdown-btn"
-                            onClick={() => setShowUploadDropdown((prev) => !prev)}
-                        >
-                            <FaChevronDown />
-                        </button>
-                        {showUploadDropdown && (
-                            <div className="upload-actions-dropdown">
-                                <button onClick={() => { navigate("/assets/add"); setShowUploadDropdown(false); }}>
-                                    📁 Upload Files
-                                </button>
-                                <button onClick={() => { navigate("/assets/add?type=folder"); setShowUploadDropdown(false); }}>
-                                    📂 Upload Folder
-                                </button>
+                    <div className="category-banner-header">
+                        <div className="category-banner-title-group">
+                            <div className="category-banner-icon">
+                                <FaFolder />
                             </div>
-                        )}
+                            <div>
+                                <h1>Category: {selectedCategory.categoryName}</h1>
+                                <p>{selectedCategory.description || `Assets belonging to the "${selectedCategory.categoryName}" category`}</p>
+                            </div>
+                        </div>
+                        <span className="category-banner-count-badge">
+                            {assets.length} asset{assets.length !== 1 ? "s" : ""}
+                        </span>
                     </div>
                 </div>
-            </div>
-
-            {/* ── FILTER SECTION ROW ── */}
-            <div className="asset-filters-row">
-                {/* Types Select */}
-                <select
-                    name="fileType"
-                    value={searchData.fileType}
-                    onChange={handleFilterChange}
-                    className="filter-select"
-                >
-                    <option value="">All Types</option>
-                    <option value="image">Images</option>
-                    <option value="application/pdf">PDF Documents</option>
-                    <option value="video">Videos</option>
-                    <option value="audio">Audio</option>
-                    <option value="zip">Archives (ZIP)</option>
-                </select>
-
-                {/* Categories Select */}
-                <select
-                    name="categoryId"
-                    value={searchData.categoryId}
-                    onChange={handleFilterChange}
-                    className="filter-select"
-                >
-                    <option value="">All Categories</option>
-                    {categories.map((c) => (
-                        <option key={c.categoryId} value={c.categoryId}>
-                            {c.categoryName}
-                        </option>
-                    ))}
-                </select>
-
-                {/* Folders Select */}
-                <select
-                    name="folderId"
-                    value={searchData.folderId}
-                    onChange={handleFilterChange}
-                    className="filter-select"
-                >
-                    <option value="">All Folders</option>
-                    {folders.map((f) => (
-                        <option key={f.folderId} value={f.folderId}>
-                            {f.folderName}
-                        </option>
-                    ))}
-                </select>
-
-                {/* Tags Select */}
-                <select
-                    name="tagId"
-                    value={searchData.tagId}
-                    onChange={handleFilterChange}
-                    className="filter-select"
-                >
-                    <option value="">All Tags</option>
-                    {tags.map((t) => (
-                        <option key={t.tagId} value={t.tagId}>
-                            {t.tagName}
-                        </option>
-                    ))}
-                </select>
-
-                {/* Datepicker Wrapper */}
-                <div className="filter-date-wrapper">
-                    <input
-                        type="date"
-                        name="dateUploaded"
-                        value={searchData.dateUploaded}
-                        onChange={handleFilterChange}
-                        className="filter-date-input"
-                    />
-                    <FaCalendarAlt className="filter-date-icon" />
-                </div>
-
-                {/* Filter Actions */}
-                <button className="filters-submit-btn" onClick={handleSearch}>
-                    <FaFilter /> Filters
-                </button>
-                <button className="reset-link-btn" onClick={handleReset}>
-                    Reset
-                </button>
-            </div>
+            )}
 
             {/* ── BATCH CONTROLS & PAGINATION ROW ── */}
             <div className="asset-actions-row">
@@ -548,12 +397,14 @@ const AssetList = () => {
                     <button
                         className="batch-action-btn"
                         disabled={selectedAssets.length === 0}
+                        onClick={handleBatchShare}
                     >
                         Share
                     </button>
                     <button
                         className="batch-action-btn"
                         disabled={selectedAssets.length === 0}
+                        onClick={handleBatchMove}
                     >
                         Move
                     </button>
@@ -610,7 +461,22 @@ const AssetList = () => {
             </div>
 
             {/* ── MAIN CONTENT (GRID VS LIST TABLE) ── */}
-            {viewMode === "list" ? (
+            {loading ? (
+                <div className="loading-state" style={{ textAlign: "center", padding: "60px", color: "#64748b" }}>
+                    Loading assets...
+                </div>
+            ) : selectedCategory && assets.length === 0 ? (
+                <div className="empty-category-card">
+                    <div className="empty-category-icon-wrap">
+                        <FaFolder style={{ fontSize: "2.5rem", color: "#16a34a" }} />
+                    </div>
+                    <h3>No assets in this category</h3>
+                    <p>This category doesn't contain any assets yet.</p>
+                    <button className="back-to-categories-btn primary" onClick={() => navigate("/categories")}>
+                        <FaArrowLeft /> Back to Categories
+                    </button>
+                </div>
+            ) : viewMode === "list" ? (
                 <div className="assets-table-card">
                     <table className="assets-table">
                         <thead>
@@ -625,7 +491,6 @@ const AssetList = () => {
                                 <th>Name</th>
                                 <th>Type</th>
                                 <th>Category</th>
-                                <th>Tags</th>
                                 <th>Size</th>
                                 <th>Uploaded By</th>
                                 <th>Uploaded On</th>
@@ -673,17 +538,6 @@ const AssetList = () => {
                                                 <span className={`category-pill-badge ${categoryClass}`}>
                                                     {asset.categoryName || "General"}
                                                 </span>
-                                            </td>
-                                            <td>
-                                                <div className="tag-pills-row">
-                                                    {asset.tags && asset.tags.length > 0 ? (
-                                                        asset.tags.map((t, idx) => (
-                                                            <span key={idx} className="tag-pill-badge">{t}</span>
-                                                        ))
-                                                    ) : (
-                                                        <span style={{ color: "#cbd5e1" }}>—</span>
-                                                    )}
-                                                </div>
                                             </td>
                                             <td>{sizeStr}</td>
                                             <td>
@@ -743,7 +597,7 @@ const AssetList = () => {
                                 })
                             ) : (
                                 <tr>
-                                    <td colSpan="9" style={{ textAlign: "center", padding: "40px", color: "#64748b" }}>
+                                    <td colSpan="8" style={{ textAlign: "center", padding: "40px", color: "#64748b" }}>
                                         No assets found. Upload some to get started!
                                     </td>
                                 </tr>
@@ -872,6 +726,21 @@ const AssetList = () => {
                 )}
             </div>
 
+            {/* Share Modal Component */}
+            {showShareModal && shareModalAsset && (
+                <ShareModal
+                    asset={shareModalAsset}
+                    isOpen={showShareModal}
+                    onClose={() => {
+                        setShowShareModal(false);
+                        setShareModalAsset(null);
+                    }}
+                    onSuccess={() => {
+                        setSelectedAssets([]);
+                        fetchAssetData();
+                    }}
+                />
+            )}
         </div>
     );
 };

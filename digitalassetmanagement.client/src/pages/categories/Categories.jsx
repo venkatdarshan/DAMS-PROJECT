@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { FaPlus, FaEllipsisH } from "react-icons/fa";
+import { FaPlus, FaSearch, FaTimes, FaFolder, FaEdit, FaTrashAlt, FaArrowRight } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 
 import {
@@ -14,6 +15,7 @@ import { formatDate } from "../../utils/dateUtils";
 import "./Categories.css";
 
 const Categories = () => {
+    const navigate = useNavigate();
     const { user } = useAuth();
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -22,7 +24,6 @@ const Categories = () => {
     const [formData, setFormData] = useState({ categoryName: "", description: "" });
     const [submitting, setSubmitting] = useState(false);
     const [search, setSearch] = useState("");
-    const [openDropdownId, setOpenDropdownId] = useState(null);
 
     useEffect(() => {
         loadCategories();
@@ -30,6 +31,7 @@ const Categories = () => {
 
     const loadCategories = async () => {
         try {
+            setLoading(true);
             const response = await getCategories();
             const list = response.data || response;
             setCategories(Array.isArray(list) ? list : []);
@@ -54,7 +56,6 @@ const Categories = () => {
             description: cat.description || "",
         });
         setShowModal(true);
-        setOpenDropdownId(null);
     };
 
     const handleChange = (e) => {
@@ -92,14 +93,13 @@ const Categories = () => {
         }
     };
 
-    const handleDelete = async (id) => {
-        setOpenDropdownId(null);
+    const handleDelete = async (id, name) => {
         const result = await Swal.fire({
             title: "Delete Category?",
-            text: "This action cannot be undone.",
+            text: `"${name}" category will be deleted. Assets in this category will remain intact.`,
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#e74c3c",
+            confirmButtonColor: "#dc2626",
             cancelButtonColor: "#6c757d",
             confirmButtonText: "Yes, delete it",
         });
@@ -115,7 +115,8 @@ const Categories = () => {
     };
 
     const filtered = categories.filter((cat) =>
-        (cat.categoryName || "").toLowerCase().includes(search.toLowerCase())
+        (cat.categoryName || "").toLowerCase().includes(search.toLowerCase()) ||
+        (cat.description || "").toLowerCase().includes(search.toLowerCase())
     );
 
     return (
@@ -123,96 +124,145 @@ const Categories = () => {
             <div className="categories-header">
                 <div>
                     <h1>Categories</h1>
-                    <p>Manage asset categories.</p>
+                    <p>Organize and manage asset categories across your organization.</p>
                 </div>
-                <button className="add-btn" onClick={openCreate}>
+                <button className="add-category-btn" onClick={openCreate}>
                     <FaPlus /> New Category
                 </button>
             </div>
 
             <div className="categories-toolbar">
-                <input
-                    type="text"
-                    className="search-input"
-                    placeholder="Search categories..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
-                <span className="folder-count">
+                <div className="search-box-wrap">
+                    <FaSearch className="search-icon" />
+                    <input
+                        type="text"
+                        className="search-input"
+                        placeholder="Search categories by name or description..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    {search && (
+                        <button className="clear-search-btn" onClick={() => setSearch("")}>
+                            <FaTimes />
+                        </button>
+                    )}
+                </div>
+                <span className="category-count-badge">
                     {filtered.length} categor{filtered.length !== 1 ? "ies" : "y"}
                 </span>
             </div>
 
             {loading ? (
-                <div className="loading-state">Loading...</div>
+                <div className="loading-state">
+                    <p>Loading categories...</p>
+                </div>
             ) : filtered.length === 0 ? (
                 <div className="empty-state">
-                    <span className="empty-icon">📂</span>
-                    <h3>{search ? "No categories match your search" : "No categories yet"}</h3>
-                    {!search && <p>Create your first category to start organizing assets.</p>}
+                    <div className="empty-icon-wrap">
+                        <FaFolder />
+                    </div>
+                    <h3>{search ? "No categories match your search" : "No categories created yet"}</h3>
+                    <p>
+                        {search
+                            ? "Try searching with different keywords."
+                            : "Create your first category to group related assets together."}
+                    </p>
+                    {!search && (
+                        <button className="add-category-btn" onClick={openCreate}>
+                            <FaPlus /> Create Category
+                        </button>
+                    )}
                 </div>
             ) : (
-                <div className="categories-table-wrap" style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
-                    <table className="categories-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+                <div className="categories-table-wrap">
+                    <table className="categories-table">
                         <thead>
-                            <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0", textAlign: "left" }}>
-                                <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Name</th>
-                                <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Description</th>
-                                <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Asset Count</th>
-                                <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Created At</th>
-                                {user?.role === "Admin" && <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569", textAlign: "right" }}>Actions</th>}
+                            <tr>
+                                <th>Category Name</th>
+                                <th>Description</th>
+                                <th>Asset Count</th>
+                                <th>Created Date</th>
+                                <th style={{ textAlign: "right" }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {filtered.map((cat) => (
-                                <tr key={cat.categoryId} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                                    <td style={{ padding: "14px 18px", fontWeight: "600", color: "#1e293b" }}>
-                                        <span style={{ fontSize: "1.2rem", marginRight: "8px" }}>📁</span>
-                                        {cat.categoryName}
-                                    </td>
-                                    <td style={{ padding: "14px 18px", color: "#64748b", fontSize: "0.88rem" }}>{cat.description || "—"}</td>
-                                    <td style={{ padding: "14px 18px", fontWeight: "600", color: "#1e293b" }}>{cat.assetCount ?? 0}</td>
-                                    <td style={{ padding: "14px 18px", color: "#64748b", fontSize: "0.88rem" }}>{formatDate(cat.createdAt || "2025-05-15T00:00:00Z")}</td>
-                                    {user?.role === "Admin" && (
-                                        <td style={{ padding: "14px 18px", textAlign: "right", position: "relative" }}>
-                                            <button
-                                                className="icon-btn"
-                                                onClick={() => setOpenDropdownId(openDropdownId === cat.categoryId ? null : cat.categoryId)}
-                                                style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1rem" }}
-                                            >
-                                                <FaEllipsisH />
-                                            </button>
-                                            {openDropdownId === cat.categoryId && (
-                                                <div className="category-actions-dropdown" style={{ position: "absolute", right: "18px", top: "42px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "6px", boxShadow: "0 4px 12px rgba(0,0,0,0.15)", zIndex: 100, display: "flex", flexDirection: "column", padding: "4px 0" }}>
-                                                    <button style={{ padding: "8px 16px", background: "none", border: "none", fontSize: "0.85rem", textAlign: "left", cursor: "pointer", color: "#334155" }} onClick={() => openEdit(cat)}>Edit</button>
-                                                    <button style={{ padding: "8px 16px", background: "none", border: "none", fontSize: "0.85rem", textAlign: "left", cursor: "pointer", color: "#dc2626" }} onClick={() => handleDelete(cat.categoryId)}>Delete</button>
-                                                </div>
-                                            )}
+                            {filtered.map((cat) => {
+                                const count = cat.assetCount ?? 0;
+                                return (
+                                    <tr key={cat.categoryId}>
+                                        <td className="category-name-cell">
+                                            <div className="category-icon-circle">
+                                                <FaFolder />
+                                            </div>
+                                            <span className="category-title">{cat.categoryName}</span>
                                         </td>
-                                    )}
-                                </tr>
-                            ))}
+                                        <td className="category-desc-cell">
+                                            {cat.description || <span className="no-desc">—</span>}
+                                        </td>
+                                        <td>
+                                            <span className={`count-pill ${count > 0 ? "has-assets" : ""}`}>
+                                                {count} asset{count !== 1 ? "s" : ""}
+                                            </span>
+                                        </td>
+                                        <td className="date-cell">
+                                            {formatDate(cat.createdAt || "2025-05-15T00:00:00Z")}
+                                        </td>
+                                        <td style={{ textAlign: "right" }}>
+                                            <div className="actions-group">
+                                                <button
+                                                    className="action-link view"
+                                                    title="View assets in category"
+                                                    onClick={() => navigate(`/assets?categoryId=${cat.categoryId}`)}
+                                                >
+                                                    View <FaArrowRight style={{ fontSize: "0.75rem" }} />
+                                                </button>
+                                                {user?.role === "Admin" && (
+                                                    <>
+                                                        <button
+                                                            className="action-icon-btn edit"
+                                                            title="Edit category"
+                                                            onClick={() => openEdit(cat)}
+                                                        >
+                                                            <FaEdit />
+                                                        </button>
+                                                        <button
+                                                            className="action-icon-btn delete"
+                                                            title="Delete category"
+                                                            onClick={() => handleDelete(cat.categoryId, cat.categoryName)}
+                                                        >
+                                                            <FaTrashAlt />
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>
             )}
 
+            {/* Create / Edit Modal */}
             {showModal && (
                 <div className="modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>{editItem ? "Edit Category" : "Add Category"}</h2>
-                            <button className="modal-close" onClick={() => setShowModal(false)}>✕</button>
+                            <h2>{editItem ? "Edit Category" : "New Category"}</h2>
+                            <button className="modal-close" onClick={() => setShowModal(false)}>
+                                <FaTimes />
+                            </button>
                         </div>
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
-                                <label>Name *</label>
+                                <label>Category Name *</label>
                                 <input
                                     type="text"
                                     name="categoryName"
                                     value={formData.categoryName}
                                     onChange={handleChange}
-                                    placeholder="e.g. Marketing"
+                                    placeholder="e.g. Marketing, Reports, Technical"
                                     required
                                     autoFocus
                                 />
@@ -223,14 +273,16 @@ const Categories = () => {
                                     name="description"
                                     value={formData.description}
                                     onChange={handleChange}
-                                    placeholder="Optional description..."
+                                    placeholder="Brief description of files in this category..."
                                     rows={3}
                                 />
                             </div>
                             <div className="modal-footer">
-                                <button type="button" className="cancel-btn" onClick={() => setShowModal(false)}>Cancel</button>
+                                <button type="button" className="cancel-btn" onClick={() => setShowModal(false)}>
+                                    Cancel
+                                </button>
                                 <button type="submit" className="save-btn" disabled={submitting}>
-                                    {submitting ? "Saving..." : editItem ? "Update" : "Create"}
+                                    {submitting ? "Saving..." : editItem ? "Update Category" : "Create Category"}
                                 </button>
                             </div>
                         </form>

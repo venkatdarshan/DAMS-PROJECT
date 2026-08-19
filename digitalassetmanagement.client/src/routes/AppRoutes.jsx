@@ -65,6 +65,9 @@ import UserProfile  from "../pages/users/UserProfile";
 // Reports
 import Reports      from "../pages/reports/Reports";
 
+// Search
+import SearchResults from "../pages/search/SearchResults";
+
 const AppRoutes = () => {
     return (
         <Routes>
@@ -91,6 +94,7 @@ const AppRoutes = () => {
 
                 {/* Assets */}
                 <Route path="/assets"              element={<AssetList />} />
+                <Route path="/assets/search"       element={<SearchResults />} />
                 <Route path="/assets/add"          element={<AddAsset />} />
                 <Route path="/assets/edit/:id"     element={<EditAsset />} />
                 <Route path="/assets/details/:id"  element={<AssetDetails />} />

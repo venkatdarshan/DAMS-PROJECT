@@ -1,4 +1,4 @@
-﻿using DigitalAssetManagement.API.Data;
+using DigitalAssetManagement.API.Data;
 using DigitalAssetManagement.API.DTOs;
 using DigitalAssetManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +31,21 @@ namespace DigitalAssetManagement.API.Services
 
             _context.Comments.Add(comment);
             await _context.SaveChangesAsync();
+
+            if (asset.UserId != userId)
+            {
+                var commenter = await _context.Users.FindAsync(userId);
+                var notification = new Notification
+                {
+                    UserId = asset.UserId,
+                    Message = $"User '{commenter?.Username ?? "Someone"}' commented on your asset '{asset.Title}': \"{(comment.Content.Length > 60 ? comment.Content.Substring(0, 57) + "..." : comment.Content)}\"",
+                    Type = "Comment",
+                    IsRead = false,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.Notifications.Add(notification);
+                await _context.SaveChangesAsync();
+            }
 
             var user = await _context.Users.FindAsync(userId);
 

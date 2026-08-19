@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
     FaCloudUploadAlt,
-    FaPlus,
     FaTimes,
     FaImage,
     FaRegFileAlt,
@@ -22,6 +21,7 @@ import { createAsset } from "../../api/assetApi";
 import { getCategories } from "../../api/categoryApi";
 import { getAllFolders } from "../../api/folderApi";
 import { getAllUsers } from "../../api/userApi";
+import { generateAiTags, saveAssetTags } from "../../api/tagApi";
 
 import "./AddAsset.css";
 
@@ -47,6 +47,15 @@ const AddAsset = () => {
     const [newTagInput, setNewTagInput] = useState("");
     const [users, setUsers] = useState([]);
     const [selectedUserIds, setSelectedUserIds] = useState([]);
+
+    const [uploadStatus, setUploadStatus] = useState("idle"); // "idle" | "uploading" | "generating" | "verifying"
+    const [uploadedAssetId, setUploadedAssetId] = useState(null);
+    const [aiTags, setAiTags] = useState([]);
+    const [acceptedAiTags, setAcceptedAiTags] = useState([]);
+    const [manualTags, setManualTags] = useState([]);
+    const [newManualTagInput, setNewManualTagInput] = useState("");
+    const [editingTagIndex, setEditingTagIndex] = useState(null);
+    const [editingTagText, setEditingTagText] = useState("");
 
     const [formData, setFormData] = useState({
         title: "",
@@ -189,6 +198,7 @@ const AddAsset = () => {
         }
 
         try {
+            setUploadStatus("uploading");
             const data = new FormData();
             data.append("title", formData.title.trim());
             data.append("description", formData.description || "");
@@ -202,20 +212,251 @@ const AddAsset = () => {
             if (formData.visibility === "Restricted" && selectedUserIds.length > 0) {
                 data.append("restrictedUserIds", selectedUserIds.join(","));
             }
-            if (tags.length > 0) {
-                data.append("tags", tags.join(","));
-            }
             data.append("file", file);
 
-            await createAsset(data);
+            const uploadedAsset = await createAsset(data);
+            const assetId = uploadedAsset.assetId;
+            setUploadedAssetId(assetId);
+
+            // Populate manual tags list with pre-typed tags
+            setManualTags([...tags]);
+
             window.dispatchEvent(new Event("storage-update"));
-            toast.success("Asset uploaded successfully");
-            navigate("/assets");
+            toast.success("Asset uploaded successfully. Starting tag generation.");
+
+            // Kick off AI Tag Generation
+            setUploadStatus("generating");
+            try {
+                const generated = await generateAiTags(assetId);
+                const tagNames = generated.map(t => t.tagName);
+                setAiTags(tagNames);
+                setAcceptedAiTags(tagNames);
+                setUploadStatus("verifying");
+            } catch (err) {
+                console.error("AI tag generation error:", err);
+                toast.error("AI tag generation failed. You can manage tags manually.");
+                setAiTags([]);
+                setAcceptedAiTags([]);
+                setUploadStatus("verifying");
+            }
         } catch (error) {
             console.error("Upload error details:", error);
             toast.error("Failed to upload asset");
+            setUploadStatus("idle");
         }
     };
+
+    const toggleAcceptAiTag = (tag) => {
+        if (acceptedAiTags.includes(tag)) {
+            setAcceptedAiTags(prev => prev.filter(t => t !== tag));
+        } else {
+            setAcceptedAiTags(prev => [...prev, tag]);
+        }
+    };
+
+    const removeAiTag = (tag) => {
+        setAiTags(prev => prev.filter(t => t !== tag));
+        setAcceptedAiTags(prev => prev.filter(t => t !== tag));
+    };
+
+    const startEditingTag = (index, text) => {
+        setEditingTagIndex(index);
+        setEditingTagText(text);
+    };
+
+    const handleSaveEditedTag = (index, isAi) => {
+        if (!editingTagText.trim()) return;
+        const newText = editingTagText.trim().toLowerCase();
+
+        if (isAi) {
+            setAiTags(prev => {
+                const updated = [...prev];
+                const oldTag = updated[index];
+                updated[index] = newText;
+                
+                setAcceptedAiTags(acc => acc.map(t => t === oldTag ? newText : t));
+                return updated;
+            });
+        } else {
+            setManualTags(prev => {
+                const updated = [...prev];
+                updated[index] = newText;
+                return updated;
+            });
+        }
+        setEditingTagIndex(null);
+        setEditingTagText("");
+    };
+
+    const removeManualTag = (tag) => {
+        setManualTags(prev => prev.filter(t => t !== tag));
+    };
+
+    const handleAddManualTag = () => {
+        const val = newManualTagInput.trim().toLowerCase();
+        if (val && !manualTags.includes(val) && !aiTags.includes(val)) {
+            setManualTags(prev => [...prev, val]);
+            setNewManualTagInput("");
+        }
+    };
+
+    const handleSaveFinalTags = async () => {
+        try {
+            setUploadStatus("uploading");
+            await saveAssetTags(uploadedAssetId, {
+                tags: manualTags,
+                aiTags: acceptedAiTags
+            });
+            toast.success("Asset tags saved successfully");
+            navigate("/assets");
+        } catch (error) {
+            console.error("Save tags error:", error);
+            toast.error("Failed to save asset tags");
+            setUploadStatus("verifying");
+        }
+    };
+
+    if (uploadStatus === "uploading") {
+        return (
+            <div className="add-asset-page" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "400px" }}>
+                <div className="ai-loading-container" style={{ width: "100%", maxWidth: "600px" }}>
+                    <div className="ai-spinner"></div>
+                    <h3>Uploading Asset...</h3>
+                    <p>Please wait while the file is uploaded to the secure vault...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (uploadStatus === "generating") {
+        return (
+            <div className="add-asset-page" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "400px" }}>
+                <div className="ai-loading-container" style={{ width: "100%", maxWidth: "600px" }}>
+                    <div className="ai-spinner"></div>
+                    <h3>Generating AI Tags...</h3>
+                    <p>Please wait while the AI analyzes the content and suggests tags...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (uploadStatus === "verifying") {
+        return (
+            <div className="add-asset-page">
+                <div className="add-asset-header">
+                    <div className="add-asset-header-left">
+                        <h1>AI Auto Tag Generation</h1>
+                        <p>Verify, accept, edit, or remove the tags generated for your asset.</p>
+                    </div>
+                </div>
+
+                <div className="ai-verification-container">
+                    <div className="ai-tags-section">
+                        <h3>AI Generated Tags</h3>
+                        <p style={{ margin: "0 0 10px 0", fontSize: "0.82rem", color: "#64748b" }}>
+                            Double click a tag name to edit it. Click the checkmark to accept/reject a tag.
+                        </p>
+                        <div className="ai-tags-list">
+                            {aiTags.length === 0 ? (
+                                <span style={{ color: "#94a3b8", fontSize: "0.9rem" }}>No tags were generated by the AI.</span>
+                            ) : (
+                                aiTags.map((tag, idx) => {
+                                    const isAccepted = acceptedAiTags.includes(tag);
+                                    return (
+                                        <div key={idx} className={`ai-tag-item ${isAccepted ? 'accepted' : 'rejected'}`}>
+                                            <span className="tag-check" onClick={() => toggleAcceptAiTag(tag)} title={isAccepted ? "Reject tag" : "Accept tag"}>
+                                                {isAccepted ? '✔' : '✖'}
+                                            </span>
+                                            {editingTagIndex === idx ? (
+                                                <input
+                                                    type="text"
+                                                    value={editingTagText}
+                                                    onChange={(e) => setEditingTagText(e.target.value)}
+                                                    onBlur={() => handleSaveEditedTag(idx, true)}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter") handleSaveEditedTag(idx, true);
+                                                    }}
+                                                    autoFocus
+                                                    className="tag-edit-input"
+                                                />
+                                            ) : (
+                                                <span className="tag-name" onDoubleClick={() => startEditingTag(idx, tag)}>
+                                                    {tag}
+                                                </span>
+                                            )}
+                                            <button type="button" className="tag-remove-btn" onClick={() => removeAiTag(tag)} title="Remove tag">
+                                                <FaTimes />
+                                            </button>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="manual-tags-section">
+                        <h3>Custom Tags</h3>
+                        <div className="manual-tags-list">
+                            {manualTags.length === 0 ? (
+                                <span style={{ color: "#94a3b8", fontSize: "0.9rem" }}>Double-click to edit custom tags or add new ones below.</span>
+                            ) : (
+                                manualTags.map((tag, idx) => (
+                                    <div key={idx} className="manual-tag-item">
+                                        {editingTagIndex === `manual-${idx}` ? (
+                                            <input
+                                                type="text"
+                                                value={editingTagText}
+                                                onChange={(e) => setEditingTagText(e.target.value)}
+                                                onBlur={() => handleSaveEditedTag(idx, false)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === "Enter") handleSaveEditedTag(idx, false);
+                                                }}
+                                                autoFocus
+                                                className="tag-edit-input"
+                                            />
+                                        ) : (
+                                            <span className="tag-name" onDoubleClick={() => startEditingTag(`manual-${idx}`, tag)}>
+                                                {tag}
+                                            </span>
+                                        )}
+                                        <button type="button" className="tag-remove-btn" onClick={() => removeManualTag(tag)} title="Remove tag">
+                                            <FaTimes />
+                                        </button>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                        <div className="add-tag-inline">
+                            <input
+                                type="text"
+                                placeholder="Add custom tag..."
+                                value={newManualTagInput}
+                                onChange={(e) => setNewManualTagInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        handleAddManualTag();
+                                    }
+                                }}
+                            />
+                            <button type="button" className="add-tag-action-btn" onClick={handleAddManualTag}>
+                                + Add Tag
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="actions-footer">
+                        <button type="button" className="cancel-form-btn" onClick={() => navigate("/assets")} style={{ marginRight: "12px" }}>
+                            Cancel
+                        </button>
+                        <button type="button" className="save-tags-btn" onClick={handleSaveFinalTags}>
+                            Save Tags
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="add-asset-page">
@@ -396,7 +637,7 @@ const AddAsset = () => {
                     <div className="form-field-group">
                         <label className="form-field-label">Tags</label>
                         <div className="tags-editor-wrapper">
-                            <FaShieldAlt style={{ color: "#16a34a", marginRight: "4px" }} />
+                            <FaShieldAlt className="tags-header-icon" />
                             {tags.map((tag, idx) => (
                                 <span key={idx} className="tag-pill-badge">
                                     {tag}
@@ -422,7 +663,7 @@ const AddAsset = () => {
                     <div className="form-field-group">
                         <label className="form-field-label">Description</label>
                         <div className="form-field-input-wrapper">
-                            <FaRegFileAlt className="form-input-icon" style={{ top: "14px" }} />
+                            <FaRegFileAlt className="form-input-icon textarea-icon" />
                             <textarea
                                 name="description"
                                 value={formData.description}

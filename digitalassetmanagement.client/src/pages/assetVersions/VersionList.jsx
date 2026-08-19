@@ -21,6 +21,7 @@ const VersionList = () => {
 
     useEffect(() => {
         loadVersions();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const loadVersions = async () => {

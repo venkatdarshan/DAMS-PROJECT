@@ -1,4 +1,4 @@
-﻿using DigitalAssetManagement.API.DTOs;
+using DigitalAssetManagement.API.DTOs;
 
 namespace DigitalAssetManagement.API.Services
 {
@@ -9,5 +9,13 @@ namespace DigitalAssetManagement.API.Services
             CreateAssetShareDto dto);
 
         Task<IEnumerable<AssetShareDto>> GetSharedAssetsAsync(int userId);
+
+        Task<IEnumerable<AssetShareDto>> GetSentAssetsAsync(int userId);
+
+        Task<AssetShareDto?> UpdateShareAsync(int shareId, int currentUserId, UpdateAssetShareDto dto);
+
+        Task<bool> RevokeShareAsync(int shareId, int currentUserId);
+
+        Task<bool> DeleteShareAsync(int shareId, int currentUserId);
     }
 }

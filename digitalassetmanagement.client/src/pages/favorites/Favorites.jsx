@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import { FaStar, FaEye, FaDownload, FaShareAlt } from "react-icons/fa";
 
 import { getFavorites, removeFavorite } from "../../api/favoriteApi";
-import { openAssetFile, downloadAssetFile } from "../../api/assetApi";
+import { downloadAssetFile } from "../../api/assetApi";
 import { shareAsset } from "../../api/shareApi";
 import { formatDate } from "../../utils/dateUtils";
 import { getArchivedAssetIds } from "../../utils/archiveHelper";
@@ -62,13 +62,6 @@ const Favorites = () => {
             console.error(err);
             toast.error("Failed to remove favorite.");
         }
-    };
-
-    const handleOpenAsset = (assetId, e) => {
-        if (e) e.stopPropagation();
-        const token = localStorage.getItem("token");
-        const url = `${API_BASE_URL}/assets/${assetId}/open?token=${encodeURIComponent(token || "")}`;
-        window.open(url, "_blank");
     };
 
     const handleDownloadAsset = async (assetId, fileName, e) => {

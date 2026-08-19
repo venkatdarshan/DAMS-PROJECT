@@ -1,4 +1,4 @@
-﻿using DigitalAssetManagement.API.Data;
+using DigitalAssetManagement.API.Data;
 using DigitalAssetManagement.API.DTOs;
 using DigitalAssetManagement.API.Models;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +35,18 @@ namespace DigitalAssetManagement.API.Services
             };
 
             _context.AssetDownloads.Add(download);
+            
+            // Log activity: Downloaded Asset
+            var log = new ActivityLog
+            {
+                UserId = userId,
+                Action = "Downloaded Asset",
+                EntityName = "Asset",
+                EntityId = assetId,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.ActivityLogs.Add(log);
+
             await _context.SaveChangesAsync();
 
             return new AssetDownloadDto

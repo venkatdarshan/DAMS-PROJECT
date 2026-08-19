@@ -98,7 +98,7 @@ export const googleLogin = async (googleData) => {
     }
 };
 
-export default {
+const authService = {
     login,
     register,
     forgotPassword,
@@ -109,3 +109,5 @@ export default {
     getToken,
     googleLogin,
 };
+
+export default authService;

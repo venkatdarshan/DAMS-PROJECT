@@ -27,8 +27,12 @@ namespace DigitalAssetManagement.API.Services
         Task<bool> DeleteAssetAsync(int id, int userId, string roleName);
 
         // Search & Filter Assets
-        Task<IEnumerable<AssetDto>> SearchAssetsAsync(
+        Task<AssetSearchResponseDto> SearchAssetsAsync(
             SearchAssetDto dto, int userId, string roleName);
+
+        // Autocomplete suggestions
+        Task<IEnumerable<string>> GetAutocompleteSuggestionsAsync(
+            string query, int userId, string roleName);
 
         // Secure Download
         Task<(byte[] FileBytes, string ContentType, string FileName)?> DownloadAssetAsync(

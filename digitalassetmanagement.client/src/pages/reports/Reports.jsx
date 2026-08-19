@@ -217,12 +217,6 @@ const Reports = () => {
         }
     };
 
-    // Calculate days range format for subtitle header
-    const formatDateLabel = (str) => {
-        const d = new Date(str);
-        return d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
-    };
-
     return (
         <div className="reports-page">
             

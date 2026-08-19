@@ -315,7 +315,21 @@ namespace DigitalAssetManagement.API.Services
             }
             catch (Exception ex)
             {
-                // Delete the token if email sending fails so they can retry
+                _logger.LogError(ex, "Failed to send password reset email via SMTP for user {Email}", user.Email);
+
+                var smtpPassword = _configuration["EmailSettings:Password"];
+                var envName = _configuration["ASPNETCORE_ENVIRONMENT"];
+                bool isDev = envName == "Development"
+                    || string.IsNullOrEmpty(smtpPassword)
+                    || smtpPassword == "YOUR_GMAIL_APP_PASSWORD";
+
+                if (isDev)
+                {
+                    _logger.LogWarning("SMTP delivery failed in Development mode. Password Reset OTP for user {Email} is: [{Otp}]. Use this OTP code on the reset page.", user.Email, token);
+                    return true;
+                }
+
+                // Delete the token in Production if email sending fails so they can retry
                 _context.PasswordResetTokens.Remove(resetToken);
                 await _context.SaveChangesAsync();
                 throw new Exception("Failed to send reset email via SMTP: " + ex.Message);

@@ -19,5 +19,13 @@ namespace DigitalAssetManagement.API.DTOs.Dashboard
         public int TotalComments { get; set; }
 
         public int TotalFolders { get; set; }
+
+        public int MyAssetsCount { get; set; }
+
+        public int MyFavoritesCount { get; set; }
+
+        public int MyDownloadsCount { get; set; }
+
+        public int SharedWithMeCount { get; set; }
     }
 }

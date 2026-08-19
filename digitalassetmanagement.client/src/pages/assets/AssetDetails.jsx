@@ -2,11 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { getAssetById, downloadAssetFile, deleteAsset, openAssetFile } from "../../api/assetApi";
+import { getAssetById, downloadAssetFile, deleteAsset } from "../../api/assetApi";
 import { getCurrentUser } from "../../api/authApi";
 import { downloadAsset as recordDownload } from "../../api/downloadApi";
-import { shareAsset } from "../../api/shareApi";
+import { addFavorite, removeFavorite } from "../../api/favoriteApi";
 import { formatDate } from "../../utils/dateUtils";
+import ShareModal from "../../components/sharing/ShareModal";
 import {
     FaArrowLeft,
     FaEye,
@@ -23,7 +24,10 @@ import {
     FaMinus,
     FaSearchPlus,
     FaExpand,
-    FaExpandArrowsAlt
+    FaExpandArrowsAlt,
+    FaStar,
+    FaRegStar,
+    FaEllipsisV
 } from "react-icons/fa";
 import "./AssetDetails.css";
 
@@ -37,12 +41,20 @@ const AssetDetails = () => {
     const currentUser = getCurrentUser();
 
     const [asset, setAsset] = useState(null);
+    const [zoomLevel, setZoomLevel] = useState(1);
+    const [showTopMenu, setShowTopMenu] = useState(false);
+    const [showShareModal, setShowShareModal] = useState(false);
+
+    const handleCopyLink = () => {
+        navigator.clipboard.writeText(window.location.href);
+        toast.success("Asset link copied to clipboard!");
+        setShowTopMenu(false);
+    };
 
     useEffect(() => {
-
         loadAsset();
-
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id]);
 
     const loadAsset = async () => {
 
@@ -63,11 +75,51 @@ const AssetDetails = () => {
 
     };
 
+    const toggleFavorite = async () => {
+        try {
+            if (asset.isFavorite) {
+                await removeFavorite(asset.assetId);
+                setAsset(prev => ({ ...prev, isFavorite: false }));
+                toast.success("Removed from favorites.");
+            } else {
+                await addFavorite({ assetId: asset.assetId });
+                setAsset(prev => ({ ...prev, isFavorite: true }));
+                toast.success("Added to favorites.");
+            }
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to update favorite status.");
+        }
+    };
+
     // Open File
 
     const handleOpenFile = () => {
+        const previewableTypes = [
+            "application/pdf",
+            "text/plain",
+            "image/jpeg",
+            "image/png",
+            "image/gif",
+            "image/webp",
+            "image/svg+xml",
+            "audio/mpeg",
+            "audio/wav",
+            "video/mp4",
+            "video/webm"
+        ];
+
+        const isPreviewable = previewableTypes.includes(asset.fileType?.toLowerCase()) ||
+                              asset.fileType?.startsWith("image/") ||
+                              asset.fileType?.startsWith("video/") ||
+                              asset.fileType?.startsWith("audio/");
+
+        if (!isPreviewable) {
+            toast.info("This file type cannot be previewed inline. Please download it instead.");
+            return;
+        }
+
         const token = localStorage.getItem("token");
-        const API_BASE_URL = process.env.REACT_APP_API_URL || "https://localhost:7267/api";
         const url = `${API_BASE_URL}/assets/${asset.assetId}/open?token=${encodeURIComponent(token || "")}`;
         window.open(url, "_blank");
     };
@@ -143,34 +195,8 @@ const AssetDetails = () => {
         }
     };
 
-    const handleShare = async () => {
-        const { value: userId } = await Swal.fire({
-            title: "Share Asset",
-            input: "number",
-            inputLabel: "Enter User ID to share this asset with",
-            inputPlaceholder: "User ID",
-            showCancelButton: true,
-            confirmButtonColor: "#7c3aed",
-            cancelButtonColor: "#6c757d",
-            inputValidator: (value) => {
-                if (!value) {
-                    return "You need to enter a User ID!";
-                }
-            }
-        });
-
-        if (userId) {
-            try {
-                await shareAsset({
-                    assetId: asset.assetId,
-                    sharedWithUserId: Number(userId)
-                });
-                toast.success("Asset shared successfully.");
-            } catch (error) {
-                console.error(error);
-                toast.error(error?.message || "Failed to share asset.");
-            }
-        }
+    const handleShare = () => {
+        setShowShareModal(true);
     };
 
     if (!asset) {
@@ -189,8 +215,6 @@ const AssetDetails = () => {
 
     const isImage = asset.fileType?.startsWith("image");
 
-    const isPdf = asset.fileType?.includes("pdf");
-    
     return (
 
         <div className="asset-details-page">
@@ -203,7 +227,6 @@ const AssetDetails = () => {
                 >
                     <FaArrowLeft /> Back to Assets
                 </button>
-                <button className="actions-dropdown-btn">••• Actions</button>
             </div>
 
             <div className="details-card">
@@ -220,9 +243,10 @@ const AssetDetails = () => {
                                     src={`https://localhost:7267${asset.filePath}`}
                                     alt={asset.title}
                                     className="preview-image"
+                                    style={{ transform: `scale(${zoomLevel})`, transition: "transform 0.2s ease" }}
                                 />
                                 :
-                                <div className="doc-preview-card">
+                                <div className="doc-preview-card" style={{ transform: `scale(${zoomLevel})`, transition: "transform 0.2s ease" }}>
                                     <svg width="100" height="120" viewBox="0 0 150 180" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M10 0H100L150 50V170C150 175.523 145.523 180 140 180H10C4.47715 180 0 175.523 0 170V10C0 4.47715 4.47715 0 10 0Z" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="2"/>
                                         <path d="M100 0V50H150L100 0Z" fill="#E2E8F0" stroke="#CBD5E1" strokeWidth="2"/>
@@ -233,16 +257,40 @@ const AssetDetails = () => {
                         }
                     </div>
                     <div className="preview-controls-bar">
-                        <button className="control-btn"><FaMinus /></button>
-                        <button className="control-btn"><FaSearchPlus /></button>
-                        <button className="control-btn"><FaExpand /></button>
-                        <button className="control-btn"><FaExpandArrowsAlt /></button>
+                        <button className="control-btn" title="Zoom Out" onClick={() => setZoomLevel(prev => Math.max(prev - 0.25, 0.5))}><FaMinus /></button>
+                        <button className="control-btn" title="Zoom In" onClick={() => setZoomLevel(prev => Math.min(prev + 0.25, 2.5))}><FaSearchPlus /></button>
+                        <button className="control-btn" title="Reset Zoom" onClick={() => setZoomLevel(1)}><FaExpandArrowsAlt /></button>
+                        <button className="control-btn" title="Open Full View" onClick={handleOpenFile}><FaExpand /></button>
                     </div>
                 </div>
 
                 {/* Asset Information */}
                 <div className="details-info">
-                    <h1>{asset.title}</h1>
+                    <div className="details-info-header">
+                        <h1>{asset.title}</h1>
+                        <div className="info-actions-top" style={{ position: "relative" }}>
+                            <button
+                                className={`top-favorite-btn ${asset.isFavorite ? 'active' : ''}`}
+                                onClick={toggleFavorite}
+                                title={asset.isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+                            >
+                                {asset.isFavorite ? <FaStar /> : <FaRegStar />}
+                            </button>
+                            <button className="top-more-btn" onClick={() => setShowTopMenu(!showTopMenu)}>
+                                <FaEllipsisV />
+                            </button>
+                            {showTopMenu && (
+                                <div className="details-top-dropdown-menu" style={{ position: "absolute", top: "100%", right: 0, background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", zIndex: 50, minWidth: "160px", padding: "6px 0", marginTop: "4px" }}>
+                                    <button style={{ display: "block", width: "100%", padding: "8px 16px", background: "none", border: "none", textAlign: "left", fontSize: "0.88rem", cursor: "pointer", color: "#334155" }} onClick={handleCopyLink}>🔗 Copy Link</button>
+                                    <button style={{ display: "block", width: "100%", padding: "8px 16px", background: "none", border: "none", textAlign: "left", fontSize: "0.88rem", cursor: "pointer", color: "#334155" }} onClick={() => { setShowTopMenu(false); handleShare(); }}>📤 Share</button>
+                                    <button style={{ display: "block", width: "100%", padding: "8px 16px", background: "none", border: "none", textAlign: "left", fontSize: "0.88rem", cursor: "pointer", color: "#334155" }} onClick={() => { setShowTopMenu(false); handleDownload(); }}>📥 Download</button>
+                                    {(currentUser?.role === "Admin" || currentUser?.userId === asset.userId) && (
+                                        <button style={{ display: "block", width: "100%", padding: "8px 16px", background: "none", border: "none", textAlign: "left", fontSize: "0.88rem", cursor: "pointer", color: "#dc2626" }} onClick={() => { setShowTopMenu(false); handleDelete(); }}>🗑️ Delete</button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
                     <p className="description">
                         {asset.description || "No description available."}
                     </p>
@@ -302,15 +350,13 @@ const AssetDetails = () => {
                     </div>
 
                     <div className="action-buttons">
-                        <a
-                            href={`${API_BASE_URL}/assets/${asset.assetId}/open?token=${encodeURIComponent(localStorage.getItem("token") || "")}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <button
                             className="details-open-btn"
-                            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                            onClick={handleOpenFile}
+                            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                         >
                             <FaEye style={{ marginRight: "8px" }} /> Open
-                        </a>
+                        </button>
 
                         <button
                             className="details-download-btn"
@@ -320,25 +366,25 @@ const AssetDetails = () => {
                         </button>
 
                         {(currentUser?.role === "Admin" || currentUser?.userId === asset.userId) && (
-                            <>
-                                <button
-                                    className="details-edit-btn"
-                                    onClick={() =>
-                                        navigate(`/assets/edit/${asset.assetId}`)
-                                    }
-                                >
-                                    <FaEdit style={{ marginRight: "8px" }} /> Edit
-                                </button>
+                            <button
+                                className="details-edit-btn"
+                                onClick={() =>
+                                    navigate(`/assets/edit/${asset.assetId}`)
+                                }
+                            >
+                                <FaEdit style={{ marginRight: "8px" }} /> Edit
+                            </button>
+                        )}
 
-                                <button
-                                    className="details-versions-btn"
-                                    onClick={() =>
-                                        navigate(`/assetversions/${asset.assetId}`)
-                                    }
-                                >
-                                    <FaHistory style={{ marginRight: "8px" }} /> Versions
-                                </button>
-                            </>
+                        {(currentUser?.role === "Admin" || currentUser?.userId === asset.userId) && (
+                            <button
+                                className="details-versions-btn"
+                                onClick={() =>
+                                    navigate(`/assetversions/${asset.assetId}`)
+                                }
+                            >
+                                <FaHistory style={{ marginRight: "8px" }} /> Versions
+                            </button>
                         )}
 
                         <button
@@ -349,28 +395,43 @@ const AssetDetails = () => {
                         </button>
 
                         {(currentUser?.role === "Admin" || currentUser?.userId === asset.userId) && (
-                            <>
-                                <button
-                                    className="details-share-btn"
-                                    onClick={handleShare}
-                                >
-                                    <FaShareAlt style={{ marginRight: "8px" }} /> Share
-                                </button>
+                            <button
+                                className="details-share-btn"
+                                onClick={handleShare}
+                            >
+                                <FaShareAlt style={{ marginRight: "8px" }} /> Share
+                            </button>
+                        )}
 
-                                <button
-                                    className="details-delete-btn"
-                                    onClick={handleDelete}
-                                >
-                                    <FaTrash style={{ marginRight: "8px" }} /> Delete
-                                </button>
-                            </>
+                        <button
+                            className={`details-favorite-btn ${asset.isFavorite ? 'active' : ''}`}
+                            onClick={toggleFavorite}
+                        >
+                            <FaStar style={{ marginRight: "8px" }} /> Favorite
+                        </button>
+
+                        {(currentUser?.role === "Admin" || currentUser?.userId === asset.userId) && (
+                            <button
+                                className="details-delete-btn"
+                                onClick={handleDelete}
+                            >
+                                <FaTrash style={{ marginRight: "8px" }} /> Delete
+                            </button>
                         )}
                     </div>
                 </div>
             </div>
 
+            {/* Rich Share Modal Component */}
+            {showShareModal && asset && (
+                <ShareModal
+                    asset={asset}
+                    isOpen={showShareModal}
+                    onClose={() => setShowShareModal(false)}
+                    onSuccess={() => loadAsset()}
+                />
+            )}
         </div>
-
     );
 
 };

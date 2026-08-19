@@ -31,5 +31,7 @@ namespace DigitalAssetManagement.API.DTOs
         public List<int> RestrictedUserIds { get; set; } = new List<int>();
 
         public List<string> Tags { get; set; } = new List<string>();
+
+        public bool IsFavorite { get; set; }
     }
 }

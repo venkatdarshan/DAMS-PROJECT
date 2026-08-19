@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DigitalAssetManagement.API.Models
 {
@@ -10,6 +10,9 @@ namespace DigitalAssetManagement.API.Models
 
         [Column("tag_id")]
         public int TagId { get; set; }
+
+        [Column("is_ai_generated")]
+        public bool IsAiGenerated { get; set; } = false;
 
         public Asset Asset { get; set; } = null!;
         public Tag Tag { get; set; } = null!;

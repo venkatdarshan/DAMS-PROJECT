@@ -18,7 +18,28 @@ const ForgotPassword = () => {
 
             toast.success("Password reset link sent successfully.");
         } catch (error) {
-            toast.error(error?.message || error?.Message || "Failed to send reset link.");
+            console.error("Forgot Password Error:", error);
+
+            let errorMessage = "Something went wrong sending the reset link. Please try again.";
+
+            // Handle connection / network failure
+            if (
+                error?.code === "ERR_NETWORK" ||
+                error?.message === "Network Error" ||
+                (!error?.response && error?.name === "AxiosError")
+            ) {
+                errorMessage = "Can't reach the server. Check your connection.";
+            } else if (typeof error === "string") {
+                errorMessage = error;
+            } else if (error?.Message) {
+                errorMessage = error.Message;
+            } else if (error?.message) {
+                errorMessage = error.message;
+            } else if (error?.title) {
+                errorMessage = error.title;
+            }
+
+            toast.error(errorMessage);
         } finally {
             setLoading(false);
         }

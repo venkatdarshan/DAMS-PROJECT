@@ -55,6 +55,9 @@ namespace DigitalAssetManagement.API.Models
         [ForeignKey(nameof(FolderId))]
         public Folder? Folder { get; set; }
 
+        [Column("ocr_text")]
+        public string? OcrText { get; set; }
+
         [Required]
         [Column("visibility")]
         [MaxLength(20)]

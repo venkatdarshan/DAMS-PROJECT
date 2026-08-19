@@ -2,7 +2,21 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
-import { FaList, FaTh, FaEllipsisH, FaFolderPlus } from "react-icons/fa";
+import {
+    FaFolder,
+    FaFolderPlus,
+    FaList,
+    FaThLarge,
+    FaSearch,
+    FaTimes,
+    FaArrowRight,
+    FaEdit,
+    FaTrash,
+    FaExchangeAlt,
+    FaChevronRight,
+    FaHome,
+    FaFileAlt,
+} from "react-icons/fa";
 import {
     getAllFolders,
     getFolderById,
@@ -42,9 +56,6 @@ const Folders = () => {
     const [targetParentId, setTargetParentId] = useState("");
     const [moving, setMoving] = useState(false);
     const [selectedAssetIds, setSelectedAssetIds] = useState([]);
-
-    // Dropdowns open state mapping
-    const [openDropdownId, setOpenDropdownId] = useState(null);
 
     useEffect(() => {
         loadFolders();
@@ -96,7 +107,6 @@ const Folders = () => {
             description: folder.description || "",
         });
         setShowModal(true);
-        setOpenDropdownId(null);
     };
 
     const handleChange = (e) => {
@@ -117,14 +127,14 @@ const Folders = () => {
                     description: formData.description,
                     parentFolderId: editItem.parentFolderId
                 });
-                toast.success("Folder updated.");
+                toast.success("Folder updated successfully.");
             } else {
                 await createFolder({
                     folderName: formData.folderName,
                     description: formData.description,
                     parentFolderId: currentFolderId || null
                 });
-                toast.success("Folder created.");
+                toast.success("Folder created successfully.");
             }
             setShowModal(false);
             loadFolders();
@@ -137,14 +147,13 @@ const Folders = () => {
     };
 
     const handleDelete = async (id) => {
-        setOpenDropdownId(null);
         const result = await Swal.fire({
             title: "Delete Folder?",
             text: "This will remove the folder. Assets inside will not be deleted.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#e74c3c",
-            cancelButtonColor: "#6c757d",
+            confirmButtonColor: "#ef4444",
+            cancelButtonColor: "#64748b",
             confirmButtonText: "Yes, delete it",
         });
         if (!result.isConfirmed) return;
@@ -159,14 +168,13 @@ const Folders = () => {
     };
 
     const handleEmptyFolder = async (id) => {
-        setOpenDropdownId(null);
         const result = await Swal.fire({
             title: "Empty Folder?",
             text: "This will permanently delete all subfolders and assets inside this folder!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#e74c3c",
-            cancelButtonColor: "#6c757d",
+            confirmButtonColor: "#ef4444",
+            cancelButtonColor: "#64748b",
             confirmButtonText: "Yes, empty it",
         });
         if (!result.isConfirmed) return;
@@ -185,7 +193,6 @@ const Folders = () => {
         setMoveType("folder");
         setTargetParentId(folder.parentFolderId ? folder.parentFolderId.toString() : "");
         setShowMoveModal(true);
-        setOpenDropdownId(null);
     };
 
     const openMoveSelectedAssets = () => {
@@ -251,66 +258,76 @@ const Folders = () => {
     return (
         <div className="folders-page">
             {/* Breadcrumbs Navigation */}
-            <div className="folders-breadcrumbs" style={{ display: "flex", gap: "6px", alignItems: "center", marginBottom: "16px", fontSize: "0.95rem" }}>
-                <span style={{ cursor: "pointer", color: "#16a34a", fontWeight: "600" }} onClick={() => setCurrentFolderId(null)}>Home</span>
+            <div className="folders-breadcrumbs">
+                <span className="crumb-link" onClick={() => setCurrentFolderId(null)}>
+                    <FaHome style={{ marginRight: "4px" }} /> Home
+                </span>
                 {breadcrumbs.map((b) => (
                     <React.Fragment key={b.folderId}>
-                        <span style={{ color: "#9ca3af" }}>/</span>
-                        <span style={{ cursor: "pointer", color: "#16a34a", fontWeight: "600" }} onClick={() => setCurrentFolderId(b.folderId)}>{b.folderName}</span>
+                        <FaChevronRight className="crumb-separator" />
+                        <span className="crumb-link" onClick={() => setCurrentFolderId(b.folderId)}>
+                            {b.folderName}
+                        </span>
                     </React.Fragment>
                 ))}
                 {currentFolder && (
                     <>
-                        <span style={{ color: "#9ca3af" }}>/</span>
-                        <span style={{ color: "#374151", fontWeight: "600" }}>{currentFolder.folderName}</span>
+                        <FaChevronRight className="crumb-separator" />
+                        <span className="crumb-current">{currentFolder.folderName}</span>
                     </>
                 )}
             </div>
 
+            {/* Page Header */}
             <div className="folders-header">
                 <div>
                     <h1>{currentFolder ? currentFolder.folderName : "Folders"}</h1>
-                    <p>{currentFolder ? currentFolder.description || "Subfolder explorer" : "Organize your assets in folders and subfolders."}</p>
+                    <p>{currentFolder ? currentFolder.description || "Explore subfolders and contained assets." : "Organize your assets in folders and subfolders."}</p>
                 </div>
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div className="header-actions-group">
                     {currentFolderId && (
-                        <button
-                            className="cancel-btn"
-                            style={{ background: "#fee2e2", color: "#b91c1c" }}
-                            onClick={() => handleEmptyFolder(currentFolderId)}
-                        >
-                            🗑️ Empty Folder
+                        <button className="empty-btn" onClick={() => handleEmptyFolder(currentFolderId)}>
+                            <FaTrash /> Empty Folder
                         </button>
                     )}
-                    <button className="add-btn" onClick={openCreate}>
+                    <button className="add-category-btn" onClick={openCreate}>
                         <FaFolderPlus /> New Folder
                     </button>
                 </div>
             </div>
 
+            {/* Toolbar */}
             <div className="folders-toolbar">
-                <input
-                    type="text"
-                    className="search-input"
-                    placeholder="Search folders..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
+                <div className="search-box-wrap">
+                    <FaSearch className="search-icon" />
+                    <input
+                        type="text"
+                        className="search-input"
+                        placeholder="Search folders..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    {search && (
+                        <button className="clear-search-btn" onClick={() => setSearch("")}>
+                            <FaTimes />
+                        </button>
+                    )}
+                </div>
 
-                <div className="layout-toggle-buttons" style={{ display: "flex", gap: "6px", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "2px", background: "#f8fafc" }}>
+                <div className="view-toggle-group">
                     <button
-                        className={`toggle-view-btn ${viewMode === "list" ? "active" : ""}`}
+                        className={`view-toggle-btn ${viewMode === "list" ? "active" : ""}`}
                         onClick={() => setViewMode("list")}
-                        style={{ background: viewMode === "list" ? "#ffffff" : "transparent", border: "none", borderRadius: "6px", padding: "6px 10px", color: viewMode === "list" ? "#16a34a" : "#64748b", cursor: "pointer" }}
+                        title="List View"
                     >
                         <FaList />
                     </button>
                     <button
-                        className={`toggle-view-btn ${viewMode === "grid" ? "active" : ""}`}
+                        className={`view-toggle-btn ${viewMode === "grid" ? "active" : ""}`}
                         onClick={() => setViewMode("grid")}
-                        style={{ background: viewMode === "grid" ? "#ffffff" : "transparent", border: "none", borderRadius: "6px", padding: "6px 10px", color: viewMode === "grid" ? "#16a34a" : "#64748b", cursor: "pointer" }}
+                        title="Grid View"
                     >
-                        <FaTh />
+                        <FaThLarge />
                     </button>
                 </div>
 
@@ -321,55 +338,94 @@ const Folders = () => {
             </div>
 
             {loading ? (
-                <div className="loading-state">Loading folders...</div>
+                <div className="loading-state">
+                    <p>Loading folders...</p>
+                </div>
             ) : filteredFolders.length === 0 && filteredAssets.length === 0 ? (
                 <div className="empty-state">
-                    <span className="empty-icon">📁</span>
-                    <h3>{search ? "No items match your search" : "No folders or files yet"}</h3>
-                    {!search && <p>Create a subfolder to get started.</p>}
+                    <div className="empty-icon-wrap">
+                        <FaFolder />
+                    </div>
+                    <h3>{search ? "No items match your search" : "No folders created yet"}</h3>
+                    <p>
+                        {search
+                            ? "Try searching with different keywords."
+                            : "Create your first folder to organize files and assets."}
+                    </p>
+                    {!search && (
+                        <button className="add-category-btn empty-action-btn" onClick={openCreate}>
+                            <FaFolderPlus /> Create Folder
+                        </button>
+                    )}
                 </div>
             ) : (
                 <>
-                    {/* Folders View Mode: Table List Layout (Visual Mockup View 1) */}
+                    {/* Folders List Table View */}
                     {filteredFolders.length > 0 && viewMode === "list" && (
-                        <div className="folders-table-wrap" style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden", marginBottom: "24px" }}>
-                            <table className="folders-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+                        <div className="folders-table-wrap">
+                            <table className="folders-table">
                                 <thead>
-                                    <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #e2e8f0", textAlign: "left" }}>
-                                        <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Name</th>
-                                        <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Description</th>
-                                        <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Asset Count</th>
-                                        <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>Created At</th>
-                                        <th style={{ padding: "14px 18px", fontSize: "0.85rem", fontWeight: "700", color: "#475569", textAlign: "right" }}>Actions</th>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Asset Count</th>
+                                        <th>Created At</th>
+                                        <th style={{ textAlign: "right" }}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {filteredFolders.map((folder) => {
-                                        // Calculate dynamic count of assets inside this folder
                                         const count = allAssets.filter(a => a.folderId === folder.folderId).length;
                                         return (
-                                            <tr key={folder.folderId} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                                                <td style={{ padding: "14px 18px", fontWeight: "600", color: "#1e293b", cursor: "pointer" }} onClick={() => setCurrentFolderId(folder.folderId)}>
-                                                    <span style={{ fontSize: "1.2rem", marginRight: "8px" }}>📁</span>
-                                                    {folder.folderName}
+                                            <tr key={folder.folderId}>
+                                                <td className="folder-name-cell" onClick={() => setCurrentFolderId(folder.folderId)}>
+                                                    <div className="folder-icon-circle">
+                                                        <FaFolder />
+                                                    </div>
+                                                    <span className="folder-title-text">{folder.folderName}</span>
                                                 </td>
-                                                <td style={{ padding: "14px 18px", color: "#64748b", fontSize: "0.88rem" }}>{folder.description || "—"}</td>
-                                                <td style={{ padding: "14px 18px", fontWeight: "600", color: "#1e293b" }}>{count}</td>
-                                                <td style={{ padding: "14px 18px", color: "#64748b", fontSize: "0.88rem" }}>{formatDate(folder.createdAt)}</td>
-                                                <td style={{ padding: "14px 18px", textAlign: "right", position: "relative" }}>
-                                                    <button
-                                                        className="icon-btn"
-                                                        onClick={() => setOpenDropdownId(openDropdownId === folder.folderId ? null : folder.folderId)}
-                                                    >
-                                                        <FaEllipsisH />
-                                                    </button>
-                                                    {openDropdownId === folder.folderId && (
-                                                        <div className="folder-actions-dropdown" style={{ position: "absolute", right: "18px", top: "42px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "6px", boxShadow: "0 4px 12px rgba(0,0,0,0.15)", zIndex: 100, display: "flex", flexDirection: "column", padding: "4px 0" }}>
-                                                            <button style={{ padding: "8px 16px", background: "none", border: "none", fontSize: "0.85rem", textLeft: "left", cursor: "pointer", color: "#334155" }} onClick={() => openMoveFolder(folder)}>Move Parent</button>
-                                                            <button style={{ padding: "8px 16px", background: "none", border: "none", fontSize: "0.85rem", textLeft: "left", cursor: "pointer", color: "#334155" }} onClick={() => openEdit(folder)}>Edit Folder</button>
-                                                            <button style={{ padding: "8px 16px", background: "none", border: "none", fontSize: "0.85rem", textLeft: "left", cursor: "pointer", color: "#dc2626" }} onClick={() => handleDelete(folder.folderId)}>Delete</button>
-                                                        </div>
-                                                    )}
+                                                <td className="folder-desc-cell">
+                                                    {folder.description || <span className="no-desc">—</span>}
+                                                </td>
+                                                <td>
+                                                    <span className={`count-pill ${count > 0 ? "has-assets" : ""}`}>
+                                                        {count} asset{count !== 1 ? "s" : ""}
+                                                    </span>
+                                                </td>
+                                                <td className="date-cell">
+                                                    {formatDate(folder.createdAt)}
+                                                </td>
+                                                <td style={{ textAlign: "right" }}>
+                                                    <div className="actions-group">
+                                                        <button
+                                                            className="action-link view"
+                                                            title="Explore folder"
+                                                            onClick={() => setCurrentFolderId(folder.folderId)}
+                                                        >
+                                                            View <FaArrowRight style={{ fontSize: "0.75rem" }} />
+                                                        </button>
+                                                        <button
+                                                            className="action-link edit"
+                                                            title="Move folder"
+                                                            onClick={() => openMoveFolder(folder)}
+                                                        >
+                                                            <FaExchangeAlt /> Move
+                                                        </button>
+                                                        <button
+                                                            className="action-link edit"
+                                                            title="Edit folder"
+                                                            onClick={() => openEdit(folder)}
+                                                        >
+                                                            <FaEdit /> Edit
+                                                        </button>
+                                                        <button
+                                                            className="action-link delete"
+                                                            title="Delete folder"
+                                                            onClick={() => handleDelete(folder.folderId)}
+                                                        >
+                                                            <FaTrash />
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         );
@@ -379,9 +435,9 @@ const Folders = () => {
                         </div>
                     )}
 
-                    {/* Folders View Mode: Grid Layout */}
+                    {/* Folders Grid View */}
                     {filteredFolders.length > 0 && viewMode === "grid" && (
-                        <div className="folders-grid" style={{ marginBottom: "32px" }}>
+                        <div className="folders-grid">
                             {filteredFolders.map((folder) => {
                                 const count = allAssets.filter(a => a.folderId === folder.folderId).length;
                                 return (
@@ -389,29 +445,34 @@ const Folders = () => {
                                         className="folder-card"
                                         key={folder.folderId}
                                         onClick={() => setCurrentFolderId(folder.folderId)}
-                                        style={{ cursor: "pointer" }}
                                     >
-                                        <div className="folder-icon-wrap">
-                                            <span className="folder-icon">📁</span>
+                                        <div className="folder-card-header">
+                                            <div className="folder-icon-circle large">
+                                                <FaFolder />
+                                            </div>
+                                            <span className={`count-pill ${count > 0 ? "has-assets" : ""}`}>
+                                                {count} asset{count !== 1 ? "s" : ""}
+                                            </span>
                                         </div>
                                         <div className="folder-info">
                                             <h3 className="folder-name">{folder.folderName}</h3>
                                             <p className="folder-desc">
-                                                {folder.description || "No description"}
+                                                {folder.description || "No description provided."}
                                             </p>
-                                            <span className="folder-date" style={{ fontWeight: "600", display: "block", marginBottom: "4px" }}>
-                                                {count} asset{count !== 1 ? "s" : ""}
+                                            <span className="folder-date">
+                                                Created {formatDate(folder.createdAt)}
                                             </span>
-                                            {folder.createdAt && (
-                                                <span className="folder-date">
-                                                    {formatDate(folder.createdAt)}
-                                                </span>
-                                            )}
                                         </div>
                                         <div className="folder-actions" onClick={(e) => e.stopPropagation()}>
-                                            <button className="icon-btn edit" onClick={() => openMoveFolder(folder)} title="Move Parent">📦</button>
-                                            <button className="icon-btn edit" onClick={() => openEdit(folder)} title="Edit">✏️</button>
-                                            <button className="icon-btn delete" onClick={() => handleDelete(folder.folderId)} title="Delete">🗑️</button>
+                                            <button className="card-action-btn" onClick={() => openMoveFolder(folder)} title="Move Parent">
+                                                <FaExchangeAlt /> Move
+                                            </button>
+                                            <button className="card-action-btn" onClick={() => openEdit(folder)} title="Edit">
+                                                <FaEdit /> Edit
+                                            </button>
+                                            <button className="card-action-btn delete" onClick={() => handleDelete(folder.folderId)} title="Delete">
+                                                <FaTrash /> Delete
+                                            </button>
                                         </div>
                                     </div>
                                 );
@@ -421,11 +482,11 @@ const Folders = () => {
 
                     {/* Active Folder Assets List */}
                     {currentFolderId && filteredAssets.length > 0 && (
-                        <div className="assets-table-card" style={{ background: "#ffffff", padding: "20px", borderRadius: "14px", border: "1px solid #e5e7eb" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-                                <h3 style={{ fontSize: "1.1rem", fontWeight: "700", color: "#1a1a2e", margin: 0 }}>Assets inside folder</h3>
+                        <div className="assets-table-card">
+                            <div className="card-header-bar">
+                                <h3>Assets inside folder</h3>
                                 <button
-                                    className="add-btn"
+                                    className="add-category-btn"
                                     style={{ padding: "6px 14px", fontSize: "0.85rem" }}
                                     disabled={selectedAssetIds.length === 0}
                                     onClick={openMoveSelectedAssets}
@@ -433,10 +494,10 @@ const Folders = () => {
                                     Relocate Selected Assets
                                 </button>
                             </div>
-                            <table className="assets-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+                            <table className="assets-table">
                                 <thead>
-                                    <tr style={{ borderBottom: "1px solid #e5e7eb", textAlign: "left" }}>
-                                        <th style={{ padding: "10px" }}>
+                                    <tr>
+                                        <th style={{ width: "40px" }}>
                                             <input
                                                 type="checkbox"
                                                 checked={filteredAssets.length > 0 && filteredAssets.every(a => selectedAssetIds.includes(a.assetId))}
@@ -449,18 +510,18 @@ const Folders = () => {
                                                 }}
                                             />
                                         </th>
-                                        <th style={{ padding: "10px" }}>Asset Name</th>
-                                        <th style={{ padding: "10px" }}>Type</th>
-                                        <th style={{ padding: "10px" }}>Size</th>
-                                        <th style={{ padding: "10px" }}>Uploaded</th>
+                                        <th>Asset Name</th>
+                                        <th>Type</th>
+                                        <th>Size</th>
+                                        <th>Uploaded</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {filteredAssets.map((asset) => {
                                         const isSelected = selectedAssetIds.includes(asset.assetId);
                                         return (
-                                            <tr key={asset.assetId} style={{ borderBottom: "1px solid #f3f4f6", backgroundColor: isSelected ? "#f9fafb" : "" }}>
-                                                <td style={{ padding: "10px" }}>
+                                            <tr key={asset.assetId} className={isSelected ? "selected-row" : ""}>
+                                                <td>
                                                     <input
                                                         type="checkbox"
                                                         checked={isSelected}
@@ -473,12 +534,13 @@ const Folders = () => {
                                                         }}
                                                     />
                                                 </td>
-                                                <td style={{ padding: "10px", fontWeight: "600", cursor: "pointer", color: "#16a34a" }} onClick={() => navigate(`/assets/details/${asset.assetId}`)}>
-                                                    📄 {asset.title}
+                                                <td className="asset-link-cell" onClick={() => navigate(`/assets/details/${asset.assetId}`)}>
+                                                    <FaFileAlt style={{ color: "#16a34a", marginRight: "8px" }} />
+                                                    <span>{asset.title}</span>
                                                 </td>
-                                                <td style={{ padding: "10px", fontSize: "0.85rem", color: "#6b7280" }}>{asset.fileType}</td>
-                                                <td style={{ padding: "10px", fontSize: "0.85rem", color: "#6b7280" }}>{(asset.fileSize / 1024).toFixed(1)} KB</td>
-                                                <td style={{ padding: "10px", fontSize: "0.85rem", color: "#6b7280" }}>{formatDate(asset.uploadedAt)}</td>
+                                                <td>{asset.fileType}</td>
+                                                <td>{(asset.fileSize / 1024).toFixed(1)} KB</td>
+                                                <td>{formatDate(asset.uploadedAt)}</td>
                                             </tr>
                                         );
                                     })}
@@ -495,7 +557,7 @@ const Folders = () => {
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2>{editItem ? "Edit Folder" : "New Folder"}</h2>
-                            <button className="modal-close" onClick={() => setShowModal(false)}>✕</button>
+                            <button className="modal-close" onClick={() => setShowModal(false)}><FaTimes /></button>
                         </div>
                         <form onSubmit={handleSubmit}>
                             <div className="form-group">
@@ -537,14 +599,13 @@ const Folders = () => {
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h2>Move {moveType === "folder" ? "Folder" : "Assets"}</h2>
-                            <button className="modal-close" onClick={() => setShowMoveModal(false)}>✕</button>
+                            <button className="modal-close" onClick={() => setShowMoveModal(false)}><FaTimes /></button>
                         </div>
                         <form onSubmit={handleMoveSubmit}>
                             <div className="form-group">
                                 <label>Target Parent Folder</label>
                                 <select
                                     className="form-field-select"
-                                    style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1.5px solid #d1d5db" }}
                                     value={targetParentId}
                                     onChange={(e) => setTargetParentId(e.target.value)}
                                 >

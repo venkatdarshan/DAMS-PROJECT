@@ -32,6 +32,25 @@ namespace DigitalAssetManagement.API.Services
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<ActivityLogDto>> GetByUserAsync(int userId)
+        {
+            return await _context.ActivityLogs
+                .Include(a => a.User)
+                .Where(a => a.UserId == userId)
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => new ActivityLogDto
+                {
+                    ActivityLogId = a.ActivityLogId,
+                    UserId = a.UserId,
+                    FullName = a.User != null ? a.User.FullName : "Unknown",
+                    Action = a.Action,
+                    EntityName = a.EntityName,
+                    EntityId = a.EntityId,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
+        }
+
         public async Task<ActivityLogDto?> GetByIdAsync(int id)
         {
             var activity = await _context.ActivityLogs
